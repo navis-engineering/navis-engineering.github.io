@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://moodeelab-ship-it.github.io/navis-engineering-web/sitemap.xml
+Sitemap: https://navis-engineering.github.io/sitemap.xml
