@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAVIS Engineering · CanSat</title>
+<meta name="claude:search" content="Web 3D inmersiva del equipo de ingeniería NAVIS Engineering, que participa en un desafío CanSat: un minisatélite del tamaño de una lata. Al hacer scroll se ve el satélite en el espacio, su interior despiezado, el despliegue de un parafoil y el descenso hasta una diana, con un minijuego para pilotar el parafoil. Estilo portfolio de estudio, oscuro con acentos dorados, tipografía gigante y animaciones WebGL.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M13 1l2.6 9.4L25 13l-9.4 2.6L13 25l-2.6-9.4L1 13l9.4-2.6z' fill='%23e8b04b'/%3E%3C/svg%3E">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#04060c">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="NAVIS Engineering">
+<meta property="og:title" content="NAVIS Engineering · Equipo CanSat del IES S'Arenal">
+<meta property="og:description" content="Diseñamos y construimos un satélite del tamaño de una lata para CanSat Spain 2026–27. Explora la misión en 3D y pilota nuestro parafoil hasta el Aeròdrom de Binissalem.">
+<meta property="og:image" content="https://moodeelab-ship-it.github.io/navis-engineering-web/og.jpg">
+<meta property="og:url" content="https://moodeelab-ship-it.github.io/navis-engineering-web/">
+<link rel="canonical" href="https://moodeelab-ship-it.github.io/navis-engineering-web/">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"NAVIS Engineering","description":"Equipo CanSat del IES S'Arenal (Llucmajor, Mallorca) que participa en CanSat Spain 2026–27.","email":"navisengineering12@gmail.com","sameAs":["https://www.instagram.com/navis_engineering/","https://www.tiktok.com/@navis.engineering"],"logo":"navis-logo.png","parentOrganization":{"@type":"EducationalOrganization","name":"IES S'Arenal","url":"https://www.iessarenal.net/","address":{"@type":"PostalAddress","addressLocality":"Llucmajor","addressRegion":"Illes Balears","addressCountry":"ES"}}}</script>
+<meta name="description" content="NAVIS Engineering · Equipo CanSat del IES S'Arenal (Llucmajor, Mallorca). CanSat Spain 2026–27.">
+<style>
+@font-face{font-family:Anton;src:url(anton-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Inter;src:url(inter-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(inter-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Mono;src:url(jetbrains-mono-latin-400-normal.woff2) format('woff2');font-display:swap}
+:root{--bg:#04060c;--ink:#eef0f5;--mute:#8b93a7;--gold:#e8b04b;--navy:#14213d;--line:rgba(232,176,75,.28);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.02;margin:0;letter-spacing:.01em;text-transform:uppercase}
+.mono{font-family:Mono,ui-monospace,monospace;font-size:13px;letter-spacing:.04em}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#loader{position:fixed;inset:0;z-index:50;background:#04060c;display:grid;place-items:center;transition:opacity .8s,visibility .8s}
+#loader.off{opacity:0;visibility:hidden}
+#loader .in{width:min(420px,84vw)}
+#cd{font-family:Anton,Impact,sans-serif;font-size:clamp(72px,18vw,160px);line-height:1;color:var(--gold)}
+#loader .bar{height:2px;background:rgba(255,255,255,.1);margin:18px 0 12px}
+#loader .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .15s}
+#loader .row{display:flex;justify-content:space-between;color:var(--mute)}
+</style>
+<div id="loader" aria-hidden="true"><div class="in">
+  <div id="cd">T−10</div>
+  <div class="bar"><i id="ldbar"></i></div>
+  <div class="row mono"><span>NAVIS ENGINEERING</span><span id="ldtxt">SECUENCIA DE LANZAMIENTO</span></div>
+</div></div>
+
+<style>
+#giant{position:fixed;inset:0;z-index:0;display:grid;place-items:center;pointer-events:none}
+#giant span{font-family:Anton,Impact,sans-serif;font-size:31vw;line-height:.8;color:var(--gold);letter-spacing:-.01em;transform:translateY(4vh);will-change:transform,opacity}
+#places{position:fixed;inset:0;z-index:1;pointer-events:none}
+.pl{position:absolute;left:0;top:0;opacity:0;transition:opacity .4s;font-family:Mono,monospace;font-size:12px;letter-spacing:.06em;color:#eef0f5;white-space:nowrap;text-shadow:0 1px 6px #000}
+.pl::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#eef0f5;margin-right:7px;transform:translateY(-1px)}
+.pl.t{color:#e8b04b;font-size:13px}.pl.t::before{background:#e8b04b;box-shadow:0 0 10px #e8b04b}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;display:block;touch-action:pan-y}
+main{position:relative;z-index:2}
+nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,3vw,40px);mix-blend-mode:normal}
+nav .logo{display:flex;align-items:center;text-decoration:none}
+nav .logo img{height:52px;width:auto}
+@media(max-width:640px){nav .logo img{height:40px}}
+nav .links{display:flex;gap:6px}
+nav .links a{text-decoration:none;font-size:13px;padding:10px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(4,6,12,.35);backdrop-filter:blur(8px)}
+nav .links a:hover{border-color:var(--gold);color:var(--gold)}
+nav .links .snd{font-size:13px;padding:10px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(4,6,12,.35);backdrop-filter:blur(8px);color:var(--ink)}
+nav .links .snd[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#cur{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid var(--gold);border-radius:50%;pointer-events:none;z-index:60;opacity:0;transition:width .25s,height .25s,margin .25s,opacity .3s,background .25s}
+#cur::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:var(--gold)}
+#cur.big{width:60px;height:60px;margin:-30px 0 0 -30px;background:rgba(232,176,75,.12)}
+@media(hover:none){#cur{display:none}}
+
+@media(max-width:640px){nav .links a:not(.cta){display:none}nav .links{gap:4px}nav .links a,nav .links .snd{padding:9px 11px;font-size:12px}}
+</style>
+<div id="cur" aria-hidden="true"></div>
+<div id="giant" aria-hidden="true"><span>NAVIS</span></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<nav>
+  <a class="logo" href="#top" aria-label="NAVIS Engineering, inicio">
+    <img src="navis-logo.png" alt="NAVIS Engineering" width="397" height="210">
+  </a>
+  <div class="links">
+    <button type="button" id="sndBtn" class="snd" aria-pressed="false" aria-label="Activar sonido"><span>♪</span> Sonido</button><a href="#s-mision">Misión</a><a class="cta" href="#s-juego">Juego</a><a href="#equipo">Equipo</a><a class="cta" href="#contacto">Contacto</a>
+  </div>
+</nav>
+
+<main id="top">
+
+<style>
+.sc{position:relative}
+.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;pointer-events:none}
+.stick a,.stick button{pointer-events:auto}
+.pad{padding:0 clamp(16px,4vw,56px)}
+.k{color:var(--gold)}
+#s-hero .tl{position:absolute;left:clamp(16px,4vw,56px);top:22vh;max-width:300px}
+#s-hero .tl h1{font-size:clamp(28px,3.4vw,46px)}
+#s-hero .tl p{color:#c5cad6;margin:12px 0 0;text-shadow:0 1px 10px #000,0 0 2px #000}
+#s-hero .tr{position:absolute;right:clamp(16px,4vw,56px);top:22vh;text-align:right}
+#s-hero .tr b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(40px,6vw,84px);line-height:1;color:transparent;-webkit-text-stroke:1px var(--gold)}
+#s-hero .hint{position:absolute;left:0;right:0;bottom:5vh;text-align:center;color:var(--mute)}
+#s-hero .hint i{display:block;width:1px;height:42px;margin:10px auto 0;background:linear-gradient(var(--gold),transparent);animation:drip 1.8s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media(max-width:700px){#s-hero .tl{top:auto;bottom:22vh}#s-hero .tr{top:12vh}}
+</style>
+<section class="sc" id="s-hero" data-k style="height:210vh"><div class="stick">
+  <div class="tl"><h1>Ingeniería espacial desde Mallorca</h1><p>Diseñamos y construimos un satélite del tamaño de una lata para el desafío CanSat Spain.</p></div>
+  <div class="tr"><b>2026–27</b><span class="mono">CANSAT SPAIN · IES S'ARENAL</span></div>
+  <div class="hint mono">ARRASTRA PARA GIRAR · DESLIZA PARA DESPEGAR<i></i></div>
+</div></section>
+
+<style>
+#s-reto .box{position:absolute;left:clamp(16px,4vw,56px);top:50%;transform:translateY(-50%);width:min(520px,46vw)}
+#s-reto h2,#s-dentro h2,#s-mision h2{font-size:clamp(40px,6.2vw,92px)}
+#s-reto .lead{color:var(--mute);max-width:440px;margin:14px 0 26px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.stats div{padding:14px 10px 14px 0;border-bottom:1px solid var(--line)}
+.stats b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(30px,3.6vw,52px);line-height:1;color:var(--gold)}
+.stats span{font-size:13px;color:var(--mute)}
+@media(max-width:700px){#s-reto .box{width:auto;right:16px;top:auto;bottom:4vh;transform:none}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}#s-reto .lead{display:none}}
+</style>
+<section class="sc" id="s-reto" data-k style="height:220vh"><div class="stick">
+  <div class="box">
+    <h2 class="scr">Un satélite<br>en una lata</h2>
+    <p class="lead">Todo lo que lleva un satélite —energía, sensores, radio y sistema de recuperación— dentro del volumen de un refresco.</p>
+    <div class="stats">
+      <div><b data-n="115">0</b><span>mm de alto</span></div>
+      <div><b data-n="66">0</b><span>mm de diámetro</span></div>
+      <div><b data-n="350">0</b><span>g como máximo</span></div>
+      <div><b data-n="4">0</b><span>h encendido</span></div>
+      <div><b data-n="20">0</b><span>g de aceleración</span></div>
+      <div><b data-n="500">0</b><span>€ de presupuesto máximo</span></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#s-dentro .ttl{position:absolute;left:clamp(16px,4vw,56px);top:14vh}
+#s-dentro .ttl p{color:var(--mute);max-width:340px;margin:10px 0 0}
+#labels{position:absolute;inset:0}
+.lb{position:absolute;left:0;top:0;opacity:0;transition:opacity .3s;white-space:nowrap}
+.lb::before{content:"";position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.lb i{position:absolute;top:0;height:1px;width:90px;background:var(--gold)}
+.lb span{position:absolute;top:-11px;padding:3px 9px;border:1px solid var(--line);background:rgba(4,6,12,.7);border-radius:4px;font-size:13px}
+.lb.r i{left:4px}.lb.r span{left:96px}
+.lb.l i{right:4px}.lb.l span{right:96px}
+@media(max-width:700px){.lb i{width:34px}.lb.r span{left:40px}.lb.l span{right:40px}.lb span{font-size:11px;padding:2px 6px}}
+</style>
+<section class="sc" id="s-dentro" data-k style="height:280vh"><div class="stick">
+  <div class="ttl"><h2 class="scr">Por dentro</h2><p>Sensores, radio, GPS, servos y alimentación en 66 mm de diámetro.</p><p class="mono" style="font-size:12px;margin-top:8px">MODELO 3D ILUSTRATIVO · EL DISEÑO FINAL ESTÁ EN DESARROLLO</p></div>
+  <div id="labels"></div>
+</div></section>
+
+<style>
+#s-mision .cards{position:absolute;left:clamp(16px,4vw,56px);right:clamp(16px,4vw,56px);bottom:7vh;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#s-mision .ttl{position:absolute;left:clamp(16px,4vw,56px);top:14vh}
+.card{border:1px solid var(--line);border-radius:14px;padding:20px 22px;background:rgba(4,6,12,.55);backdrop-filter:blur(10px)}
+.card small{color:var(--gold)}
+.card h3{font-size:clamp(24px,2.6vw,34px);margin:6px 0 8px}
+.card p{margin:0;color:#c5cad6}
+@media(max-width:700px){#s-mision .cards{grid-template-columns:minmax(0,1fr);gap:10px;bottom:3vh}.card{padding:14px 16px}.card p{font-size:14px}}
+</style>
+<section class="sc" id="s-mision" data-k style="height:240vh"><div class="stick">
+  <div class="ttl"><h2 class="scr">La misión</h2></div>
+  <div class="cards">
+    <div class="card"><small class="mono">MISIÓN PRIMARIA</small><h3>Medir la caída</h3><p>Durante una caída de unos 500 m, el CanSat medirá la temperatura y la presión del aire y las enviará por radio a nuestra estación de tierra, donde las analizaremos.</p></div>
+    <div class="card"><small class="mono">MISIÓN SECUNDARIA</small><h3>Aterrizaje guiado</h3><p>¿Puede un CanSat saber dónde está y dirigirse a un punto? Un parafoil, dos servos y un GPS intentarán llevarlo hasta la diana, guiado desde la estación de tierra o de forma automática.</p></div>
+  </div>
+</div></section>
+
+<style>
+#s-desc .alt{position:absolute;right:clamp(16px,4vw,56px);top:50%;transform:translateY(-50%);text-align:right}
+#alt{display:block;font-family:Anton,Impact,sans-serif;font-size:clamp(64px,11vw,170px);line-height:.9;font-variant-numeric:tabular-nums}
+#s-desc .alt .mono{color:var(--gold)}
+#phase{position:absolute;left:clamp(16px,4vw,56px);bottom:8vh;max-width:400px;padding:16px 20px;border:1px solid var(--line);border-radius:14px;background:rgba(4,6,12,.6);backdrop-filter:blur(8px)}
+#phase b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(28px,3.4vw,44px);text-transform:uppercase}
+#phase span{color:#c5cad6}
+.rail{position:absolute;left:clamp(16px,4vw,56px);top:16vh;bottom:30vh;width:1px;background:rgba(255,255,255,.15)}
+.rail i{position:absolute;left:-4px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px var(--gold)}
+@media(max-width:700px){#s-desc .alt{top:13vh;transform:none}.rail{display:none}}
+</style>
+<section class="sc" id="s-desc" data-k style="height:360vh"><div class="stick">
+  <div class="rail"><i id="railDot"></i></div>
+  <div class="alt"><span class="mono">ALTITUD</span><span id="alt">500</span><span class="mono">METROS</span></div>
+  <div id="phase"><b>Separación</b><span>En la fase regional, el CanSat se suelta a unos 500 m desde un cohete o un dron.</span></div>
+</div></section>
+
+<style>
+#s-juego .wrap{position:absolute;left:clamp(16px,4vw,56px);top:50%;transform:translateY(-50%);max-width:480px;padding:26px 28px;border:1px solid var(--line);border-radius:18px;background:rgba(4,6,12,.74);backdrop-filter:blur(10px)}
+#s-juego h2{font-size:clamp(44px,6.6vw,100px)}
+#s-juego p{color:#c5cad6;margin:14px 0 22px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 22px;border-radius:99px;border:1px solid var(--gold);background:var(--gold);color:#04060c;font-weight:600;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:rgba(255,255,255,.25)}
+.btn:hover{filter:brightness(1.08)}
+#best{display:block;margin-top:14px;color:var(--mute)}
+@media(max-width:700px){#s-juego .wrap{top:auto;bottom:4vh;transform:none;right:16px;padding:18px 18px}#s-juego p{font-size:14px}#phase{right:16px;bottom:5vh}}
+</style>
+<section class="sc" id="s-juego" data-k style="height:170vh"><div class="stick">
+  <div class="wrap">
+    <small class="mono k">PRUÉBALO TÚ</small>
+    <h2 class="scr">Pilota el parafoil</h2>
+    <p>Nuestra misión secundaria convertida en juego. Elige dificultad y modo, gestiona la batería de los servos, sobrevive a los cortes de señal y frena antes de tocar el suelo. Al aterrizar verás tus gráficas de altitud y temperatura. Es una simulación, no datos reales.</p>
+    <button class="btn" id="play" type="button">Jugar ▸</button>
+    <span class="mono" id="best"></span>
+  </div>
+</div></section>
+
+<style>
+#resto{position:relative;background:linear-gradient(rgba(4,6,12,0),rgba(4,6,12,.86) 30vh,#04060c 70vh)}
+.blk{max-width:1240px;margin:0 auto;padding:16vh clamp(16px,4vw,56px) 0}
+.blk h2{font-size:clamp(48px,8vw,120px)}
+.blk .sub{color:var(--mute);max-width:560px;margin:12px 0 34px}
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mem{position:relative;border:1px solid var(--line);border-radius:14px;padding:22px;min-height:190px;background:linear-gradient(160deg,rgba(20,33,61,.55),rgba(4,6,12,.4));transition:transform .4s,border-color .4s;transform-style:preserve-3d;overflow:hidden}
+.mem:hover{border-color:var(--gold)}
+.mem .n{font-family:Anton,Impact,sans-serif;font-size:28px;text-transform:uppercase;line-height:1.05}
+.mem .r{color:var(--gold);margin:8px 0 4px}
+.mem .s{color:var(--mute);font-size:14px}
+.mem svg{position:absolute;right:-14px;bottom:-14px;opacity:.16}
+.mentors{margin-top:18px;color:var(--mute)}
+@media(max-width:900px){.team{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.team{grid-template-columns:minmax(0,1fr)}.mem{min-height:0}}
+</style>
+<div id="resto" data-k>
+<section class="blk" id="equipo">
+  <small class="mono k">EL EQUIPO</small>
+  <h2 class="scr">Somos NAVIS</h2>
+  <p class="sub">Seis estudiantes de 1º de Bachillerato del IES S'Arenal. Cada uno lleva un área principal y otra de apoyo, para que nadie sea imprescindible.</p>
+  <div class="team" id="team"></div>
+  <p class="mentors mono">MENTORES · GUILLEM MAS (PROGRAMACIÓN) · MARCO ALARCÓN (TECNOLOGÍA) · <a href="https://www.iessarenal.net/" target="_blank" rel="noopener" style="color:var(--gold)">IES S'ARENAL ↗</a></p>
+</section>
+
+<style>
+.tl2{position:relative;border-left:1px solid var(--line);margin-left:6px}
+.hito{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:18px;align-items:baseline;padding:16px 0 16px 26px;border-bottom:1px solid rgba(255,255,255,.07)}
+.hito::before{content:"";position:absolute;left:-6px;top:24px;width:11px;height:11px;border-radius:50%;border:1px solid var(--gold);background:#04060c}
+.hito.on::before{background:var(--gold);box-shadow:0 0 14px var(--gold)}
+.hito .d{color:var(--gold)}
+.hito b{font-weight:600}
+.hito .st{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.2);color:var(--mute)}
+.hito.on .st{border-color:var(--gold);color:var(--gold)}
+.prog{display:flex;align-items:center;gap:16px;margin:0 0 26px}
+.prog .bar{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--gold)}
+@media(max-width:600px){.hito{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.hito .d{grid-column:1/-1}}
+</style>
+<section class="blk" id="cronograma">
+  <small class="mono k">CRONOGRAMA</small>
+  <h2 class="scr">Cuenta atrás</h2>
+  <p class="sub">Nuestro plan de desarrollo, de diciembre de 2026 a mayo de 2027.</p>
+<style>
+.trajw{position:relative;margin:10px 0 8px}
+.traj{width:100%;height:auto;display:block;overflow:visible}
+#tBase{fill:none;stroke:rgba(255,255,255,.18);stroke-width:2;stroke-dasharray:6 10}
+#tDone{fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 8px rgba(232,176,75,.8));transition:stroke-dashoffset 2.2s cubic-bezier(.2,.7,.2,1)}
+.tn circle.o{fill:#04060c;stroke:rgba(255,255,255,.35);stroke-width:2;transition:all .5s}
+.tn.done circle.o{fill:var(--gold);stroke:var(--gold)}
+.tn.cur circle.o{fill:#04060c;stroke:var(--gold);stroke-width:3}
+.tn.cur circle.p{fill:none;stroke:var(--gold);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pulse 1.8s infinite}
+@keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(3.2);opacity:0}}
+.tn text{font-family:Mono,monospace;font-size:15px;fill:var(--mute);text-anchor:middle}
+.tn.done text,.tn.cur text{fill:var(--gold)}
+#tSat{transition:transform 2.2s cubic-bezier(.2,.7,.2,1)}
+#tSat .bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.phs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;perspective:1100px;margin-top:10px}
+.ph{position:relative;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:20px 20px 18px;background:linear-gradient(160deg,rgba(20,33,61,.6),rgba(4,6,12,.5));opacity:0;transform:rotateX(58deg) translateY(50px);transform-origin:50% 100%;transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .9s,border-color .3s;overflow:hidden}
+.ph.in{opacity:1;transform:none}
+.ph:hover{border-color:rgba(232,176,75,.5)}
+.ph .num{position:absolute;right:14px;top:-8px;font-family:Anton,Impact,sans-serif;font-size:92px;line-height:1;color:rgba(255,255,255,.05)}
+.ph .m{color:var(--gold)}
+.ph h3{font-size:clamp(22px,2.2vw,28px);margin:6px 0 10px}
+.ph ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.ph li{font-size:12.5px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.06);color:#c5cad6}
+.ph .st{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:12px;padding:5px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.2);color:var(--mute)}
+.ph.done{border-color:rgba(232,176,75,.35)}
+.ph.done .st{border-color:var(--gold);color:var(--gold)}
+.ph.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 20px 60px -20px rgba(232,176,75,.45);background:radial-gradient(120% 100% at 100% 0,rgba(232,176,75,.2),transparent 60%),linear-gradient(160deg,rgba(20,33,61,.8),rgba(4,6,12,.6))}
+.ph.cur .st{background:var(--gold);color:#04060c;border-color:var(--gold);font-weight:600}
+.ph.cur .st::before{content:"";width:7px;height:7px;border-radius:50%;background:#04060c;animation:blink .8s infinite alternate}
+.ph.cur::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%);transform:translateX(-100%);animation:shine 3.2s infinite}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+.keys2{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:26px}
+.kd{border-top:2px solid rgba(255,255,255,.15);padding-top:12px}
+.kd .d{color:var(--gold);display:block}
+.kd b{display:block;margin-top:4px;font-weight:600}
+.kd.ok{border-color:var(--gold)}
+.kd.ok b::after{content:" ✓";color:var(--gold)}
+.kd small{color:var(--mute)}
+#progtxt{display:block;margin:0 0 8px;color:var(--gold)}
+@media(max-width:900px){.phs{grid-template-columns:repeat(2,minmax(0,1fr))}.keys2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.phs{grid-template-columns:minmax(0,1fr)}.tn text{font-size:22px}}
+</style>
+  <span class="mono" id="progtxt"></span>
+  <div class="trajw"><svg class="traj" id="traj" viewBox="0 0 1200 300" aria-label="Trayectoria del proyecto por fases">
+    <path id="tBase" d="M30 262 C 300 262, 520 230, 700 150 S 1020 40, 1170 34"/>
+    <path id="tDone" d="M30 262 C 300 262, 520 230, 700 150 S 1020 40, 1170 34"/>
+    <g id="tNodes"></g>
+    <g id="tSat"><g class="bob"><path d="M-22 -40 Q0 -58 22 -40" fill="none" stroke="#e8b04b" stroke-width="5" stroke-linecap="round"/><path d="M-20 -40 L-5 -16 M20 -40 L5 -16 M0 -50 L0 -16" stroke="#e8b04b" stroke-width="1.2"/><rect x="-8" y="-16" width="16" height="22" rx="3" fill="#182a52" stroke="#e8b04b" stroke-width="2"/></g></g>
+  </svg></div>
+  <div class="phs" id="hitos"></div>
+  <div class="keys2" id="keys2"></div>
+</section>
+
+<style>
+.spons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sp{display:grid;place-items:center;min-height:170px;margin-bottom:18px;border:1px solid var(--line);border-radius:14px;padding:18px;background:rgba(20,33,61,.35);text-decoration:none;transition:border-color .3s,transform .3s}
+.sp:hover{border-color:var(--gold);transform:translateY(-3px)}
+.sp img{max-width:100%;height:90px;object-fit:contain;background:#fff;border-radius:10px;padding:10px 14px}
+.ask{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center;border:1px solid var(--line);border-radius:18px;padding:clamp(22px,4vw,44px);background:radial-gradient(120% 140% at 100% 0,rgba(232,176,75,.16),transparent 60%),rgba(20,33,61,.35)}
+.ask h3{font-size:clamp(30px,3.6vw,52px)}
+.ask ul{margin:0;padding:0;list-style:none}
+.ask li{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);color:#c5cad6}
+.ask li::before{content:"✦ ";color:var(--gold)}
+@media(max-width:800px){.spons{grid-template-columns:repeat(2,minmax(0,1fr))}.ask{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="blk" id="patrocinadores">
+  <small class="mono k">PATROCINADORES</small>
+  <h2 class="scr">Nos apoyan</h2>
+  <p class="sub">Un CanSat se construye con ingenio y con la ayuda de quienes creen en el proyecto.</p>
+  <div class="spons" id="spons"></div>
+  <div class="ask" id="ask">
+    <div><h3>¿Quieres apoyarnos?</h3><p class="sub" style="margin-bottom:20px">Buscamos empresas e instituciones que quieran despegar con nosotros.</p><a class="btn gm" href="#">Escríbenos ▸</a></div>
+    <ul><li>Tu logo en nuestro CanSat</li><li>Tu logo en nuestro informe CDR</li><li>Tu logo en esta web</li><li>Tu logo en nuestras redes sociales</li></ul>
+  </div>
+</section>
+
+<style>
+#contacto{padding-bottom:0}
+#contacto .big{font-size:clamp(56px,11vw,190px);line-height:.88;color:var(--ink)}
+#contacto .big em{font-style:normal;color:var(--gold)}
+.mail{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:36px 0 12px}
+.mail .addr{font-size:clamp(18px,2.4vw,28px);font-weight:600;overflow-wrap:anywhere}
+.alts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.alts a,.alts button{min-height:44px;padding:10px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:transparent;color:var(--ink);text-decoration:none;font-size:14px}
+.alts a:hover,.alts button:hover{border-color:var(--gold);color:var(--gold)}
+#copied{color:var(--gold);min-height:22px}
+.soc{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:26px}
+.soc>span{width:100%}
+.soc a{display:flex;flex-direction:column;gap:2px;min-width:240px;padding:16px 22px;border:1px solid var(--line);border-radius:14px;text-decoration:none;background:rgba(20,33,61,.35);transition:border-color .3s,transform .3s}
+.soc a:hover{border-color:var(--gold);transform:translateY(-3px)}
+.soc small{color:var(--mute)}
+.soc b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(22px,2.6vw,32px);color:var(--ink)}
+
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:14vh;padding:26px 0 34px;border-top:1px solid rgba(255,255,255,.1);color:var(--mute);font-size:13px}
+footer a{color:var(--gold);text-decoration:none}
+</style>
+<section class="blk" id="contacto">
+  <small class="mono k">CONTACTO</small>
+  <h2 class="big scr">¿Quieres volar<br>con <em>nosotros?</em></h2>
+  <div class="mail">
+    <a class="btn gm" id="mailBtn" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=navisengineering12@gmail.com&amp;su=Contacto%20desde%20la%20web%20NAVIS" target="_blank" rel="noopener">Escríbenos ▸</a>
+    <span class="addr">navisengineering12@gmail.com</span>
+  </div>
+  <div class="alts">
+    <a href="https://outlook.live.com/mail/0/deeplink/compose?to=navisengineering12@gmail.com&amp;subject=Contacto%20desde%20la%20web%20NAVIS" target="_blank" rel="noopener">Abrir en Outlook</a>
+    <a href="mailto:navisengineering12@gmail.com?subject=Contacto%20desde%20la%20web%20NAVIS">App de correo</a>
+    <button type="button" id="copyBtn">Copiar correo</button>
+  </div>
+  <div id="copied" class="mono" aria-live="polite"></div>
+  <div class="soc">
+    <span class="mono k">SÍGUENOS</span>
+    <a href="https://www.instagram.com/navis_engineering/" target="_blank" rel="noopener"><small class="mono">INSTAGRAM</small><b>@navis_engineering</b></a>
+    <a href="https://www.tiktok.com/@navis.engineering" target="_blank" rel="noopener"><small class="mono">TIKTOK</small><b>@navis.engineering</b></a>
+  </div>
+  <footer>
+    <span>© 2026 NAVIS Engineering · IES S'Arenal · Llucmajor (Mallorca) · <a href="legal.html#aviso-legal">Aviso legal</a> · <a href="legal.html#privacidad">Privacidad</a> · <a href="legal.html#cookies">Cookies</a> · <a href="https://www.instagram.com/navis_engineering/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@navis.engineering" target="_blank" rel="noopener">TikTok</a></span>
+    <span><a href="https://www.iessarenal.net/" target="_blank" rel="noopener">Web del IES S'Arenal</a> · Participamos en CanSat Spain 2026–27, organizado por ESERO Spain · <a href="#top">Volver al despegue ↑</a></span>
+  </footer>
+</section>
+</div>
+</main>
+
+<style>
+#game{position:fixed;inset:0;z-index:30;display:none;pointer-events:none;font-size:15px}
+body.playing #game{display:block}
+body.playing main,body.playing nav,body.playing #giant{visibility:hidden}
+body.playing #places{z-index:29}
+#game .hud{position:absolute;top:14px;left:14px;right:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}
+#game .hud>div{background:rgba(4,6,12,.62);border:1px solid var(--line);border-radius:10px;padding:7px 12px;min-width:92px}
+#game .hud b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+#game .hud .grow{flex:1;background:none!important;border:0!important;min-width:0!important;padding:0!important}
+.batt{height:8px;border-radius:9px;background:rgba(255,255,255,.12);margin-top:8px;overflow:hidden;width:110px}
+.batt i{display:block;height:100%;width:100%;background:var(--gold);transition:background .3s}
+#wind{display:inline-block}
+#radar{position:absolute;right:14px;top:92px;width:150px;height:150px;border-radius:50%;background:rgba(4,6,12,.6);border:1px solid var(--line)}
+#tele{position:absolute;left:14px;top:92px;background:rgba(4,6,12,.62);border:1px solid var(--line);border-radius:10px;padding:8px 12px;line-height:1.7}
+#tele b{color:var(--gold);font-weight:400}
+#sig{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);padding:12px 20px;border:1px solid #ff6b5b;color:#ff8b7d;background:rgba(40,6,6,.7);border-radius:10px;display:none;text-align:center}
+#sig.on{display:block;animation:blink .6s infinite alternate}
+@keyframes blink{to{opacity:.45}}
+#game .ctr{position:absolute;bottom:18px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:12px}
+#game .ctr button{pointer-events:auto;width:72px;height:72px;border-radius:50%;border:1px solid var(--gold);background:rgba(4,6,12,.62);color:var(--gold);font-size:26px;touch-action:none;user-select:none}
+#game .ctr button.wide{width:auto;border-radius:99px;padding:0 22px;font-size:15px;font-weight:600}
+#game .ctr button.on{background:var(--gold);color:#04060c}
+#game .help{position:absolute;bottom:100px;left:0;right:0;text-align:center;color:var(--mute);font-size:12px}
+#game .tools{position:absolute;bottom:18px;right:14px;display:flex;gap:8px}
+#game .tools button{pointer-events:auto}
+.gpanel{position:absolute;inset:0;display:none;place-items:center;background:rgba(4,6,12,.72);backdrop-filter:blur(6px);pointer-events:auto;overflow:auto;padding:20px}
+.gpanel.on{display:grid}
+.gpanel .in{width:min(640px,100%);text-align:center}
+.gpanel h2{font-size:clamp(40px,7vw,78px)}
+.gpanel p{color:#c5cad6;margin:10px auto 20px;max-width:520px}
+.gpanel .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.opt{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:12px 0}
+.opt>span{color:var(--mute);width:100px;text-align:right}
+.seg{display:flex;border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:3px}
+.seg button{min-height:42px;padding:8px 16px;border:0;border-radius:99px;background:transparent;color:var(--ink)}
+.seg button.on{background:var(--gold);color:#04060c;font-weight:600}
+.note{color:var(--mute);min-height:40px;max-width:460px;margin:6px auto 0}
+.keys{color:var(--mute);margin-top:12px;font-size:12px}
+.medal{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;font-family:Anton,Impact,sans-serif;font-size:34px;margin-bottom:6px;color:#04060c}
+.score{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.score div{border:1px solid var(--line);border-radius:10px;padding:8px}
+.score b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px;color:var(--gold)}
+.score span{font-size:12px;color:var(--mute)}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.charts canvas{width:100%;height:160px;border:1px solid var(--line);border-radius:10px;background:rgba(4,6,12,.5)}
+@media(max-width:640px){#radar{width:110px;height:110px;top:150px}#tele{top:150px;font-size:11px}.score{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:minmax(0,1fr)}.charts canvas{height:130px}#game .hud>div{min-width:0;padding:6px 9px}#game .hud b{font-size:20px}.opt>span{width:auto;text-align:center}#game .help{display:none}#game .tools{bottom:100px}}
+</style>
+<div id="game" role="dialog" aria-label="Minijuego: pilota el parafoil">
+  <div class="hud mono">
+    <div>ALTITUD<b id="gAlt">500 m</b></div>
+    <div>A LA DIANA<b id="gDist">0 m</b></div>
+    <div>VIENTO<b><span id="wind">➜</span> <span id="gWind">0</span></b></div>
+    <div>DESCENSO<b id="gVs">0 m/s</b></div>
+    <div class="grow"></div>
+    <div>BATERÍA SERVOS<b id="gBat">100 %</b><div class="batt"><i id="gBatBar"></i></div></div>
+  </div>
+  <div id="tele" class="mono">TELEMETRÍA<br>TEMP <b id="gT">0</b> °C<br>PRESIÓN <b id="gP">0</b> hPa<br>RADIO <b id="gR2">OK</b></div>
+  <canvas id="radar" width="300" height="300" aria-label="Radar con la posición del CanSat y la diana"></canvas>
+  <div id="sig" class="mono">SEÑAL PERDIDA<br>SERVOS EN POSICIÓN NEUTRA</div>
+  <div class="help mono">← → GIRAR · ESPACIO FRENAR · C CAMBIAR CÁMARA · ESC SALIR</div>
+  <div class="ctr"><button id="gL" type="button" aria-label="Girar a la izquierda">◀</button><button id="gB" class="wide" type="button">Frenar</button><button id="gR" type="button" aria-label="Girar a la derecha">▶</button></div>
+  <div class="tools"><button class="btn ghost" id="gCam" type="button">Cámara</button><button class="btn ghost" id="gExit" type="button">Salir ✕</button></div>
+  <div id="gMenu" class="gpanel"><div class="in">
+    <small class="mono k">MISIÓN DE PRUEBA · 500 M · AERÒDROM DE BINISSALEM</small>
+    <h2>Pilota el parafoil</h2>
+    <p>Lleva el CanSat hasta la diana. Vigila el viento, la batería de los servos y la señal de radio, y frena antes de tocar el suelo.</p>
+    <div class="opt"><span class="mono">DIFICULTAD</span><div class="seg" id="gDiff"><button type="button" data-v="0">Fácil</button><button type="button" data-v="1" class="on">Normal</button><button type="button" data-v="2">Difícil</button></div></div>
+    <div class="opt"><span class="mono">MODO</span><div class="seg" id="gMode"><button type="button" data-v="0" class="on">Control remoto</button><button type="button" data-v="1">Autónomo</button></div></div>
+    <p class="mono note" id="gModeTxt"></p>
+    <div class="keys mono">← → GIRAR · ESPACIO FRENAR · C CÁMARA · ESC SALIR</div>
+    <div class="row"><button class="btn" id="gGo" type="button">Lanzar ▸</button><button class="btn ghost" id="gBack0" type="button">Volver a la web</button></div>
+    <p class="mono" style="font-size:11px;color:var(--mute);margin-top:18px">SIMULACIÓN DE JUEGO · NO SON DATOS REALES DE NUESTRO CANSAT</p>
+  </div></div>
+  <div id="res" class="gpanel"><div class="in">
+    <div class="medal" id="rM">★</div>
+    <h2 id="rT">¡En la diana!</h2>
+    <p id="rP"></p>
+    <div class="score">
+      <div><b id="sD">0</b><span>m de la diana</span></div>
+      <div><b id="sV">0</b><span>m/s al aterrizar</span></div>
+      <div><b id="sB">0</b><span>% de batería</span></div>
+      <div><b id="sS">0</b><span>puntos</span></div>
+    </div>
+    <div class="charts"><canvas id="ch1" aria-label="Gráfica de altitud frente a tiempo"></canvas><canvas id="ch2" aria-label="Gráfica de temperatura frente a altitud"></canvas></div>
+    <p class="mono" style="font-size:11px;color:var(--mute);margin:10px auto 0">TEMPERATURA Y PRESIÓN SIMULADAS CON LA ATMÓSFERA ESTÁNDAR · SON LAS GRÁFICAS QUE PIDE LA MISIÓN PRIMARIA</p>
+    <div class="row"><button class="btn" id="gAgain" type="button">Repetir ↻</button><button class="btn ghost" id="gShare" type="button">Copiar resultado</button><button class="btn ghost" id="gOpts" type="button">Cambiar opciones</button><button class="btn ghost" id="gBack" type="button">Volver a la web</button></div>
+  </div></div>
+</div>
+
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from './RoomEnvironment.js';
+{
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const coarse=matchMedia('(pointer: coarse)').matches;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ss=t=>t*t*(3-2*t);
+
+/* ---------- static content ---------- */
+const TEAM=[
+ ['Erik Mora','Capitán · paracaídas y recuperación','Apoyo: montaje'],
+ ['Alfonso Martín','Estación de tierra y análisis de datos','Apoyo: documentación'],
+ ['Sara Coll','Estructura e impresión 3D','Apoyo: presupuesto y patrocinio'],
+ ['Iker Expósito','Electrónica y soldadura','Apoyo: paracaídas'],
+ ['Adrián Fernández','Programación','Apoyo: diseño'],
+ ['Marc Nicolás','Comunicación y patrocinios','Apoyo: documentación']];
+const star='<svg width="150" height="150" viewBox="0 0 26 26"><path d="M13 1l2.6 9.4L25 13l-9.4 2.6L13 25l-2.6-9.4L1 13l9.4-2.6z" fill="#e8b04b"/></svg>';
+$('#team').innerHTML=TEAM.map(m=>`<article class="mem"><div class="n">${m[0]}</div><div class="r">${m[1]}</div><div class="s">${m[2]}</div>${star}</article>`).join('');
+document.querySelectorAll('.mem').forEach(el=>{
+  el.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=el.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`perspective(700px) rotateY(${x*10}deg) rotateX(${-y*10}deg) translateZ(6px)`});
+  el.addEventListener('pointerleave',()=>el.style.transform='');
+});
+
+// Cronograma del PDR (apartado 4.4)
+const FASES=[
+ {m:'Dic 2026',f:'Planificación y diseño preliminar',t:['Componentes y materiales','Estructura preliminar','Equipo y PDR'],k:'2026-12-01'},
+ {m:'Ene 2027',f:'Diseño y desarrollo',t:['Sensores T y presión','Programación Arduino','Diseño de estructura','Sistema de recuperación','Estación terrestre'],k:'2027-01-01'},
+ {m:'Feb 2027',f:'Construcción e integración',t:['Montaje electrónico','Código y servomotores','Impresión 3D','Comunicación CanSat','Primeras pruebas'],k:'2027-02-01'},
+ {m:'Mar 2027',f:'Desarrollo y validación',t:['Comprobación de sensores','Comprobación de software','Parafoil y dirección','Estación y datos','Pruebas funcionales','Documentación CDR'],k:'2027-03-01'},
+ {m:'Abr 2027',f:'Pruebas finales y lanzamiento',t:['Pruebas de recuperación','Campaña de lanzamiento','Integración definitiva','PLR (si nos clasificamos)'],k:'2027-04-01'},
+ {m:'May 2027',f:'Lanzamiento nacional',t:['Recuperación del dispositivo','Ejecución de misiones','Verificación técnica','Análisis y defensa'],note:'Si nos clasificamos',k:'2027-05-01'}];
+const KEYS=[['18 dic 2026','Entrega del PDR',1],['Fecha por confirmar','CDR'],['Mar – abr 2027','Lanzamiento regional'],['30 abr 2027','PLR','Si nos clasificamos'],['12 – 13 may 2027','Final nacional · Granada','Si nos clasificamos']];
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const now=new Date();let cur=1; // el PDR ya está entregado: la fase 2 está en curso
+FASES.forEach((f,i)=>{if(now>=pd(f.k)&&i>cur)cur=i});
+$('#hitos').innerHTML=FASES.map((f,i)=>`<article class="ph${i<cur?' done':i===cur?' cur':''}" style="transition-delay:${i*.12}s"><span class="num">0${i+1}</span><span class="m mono">FASE ${i+1} · ${f.m.toUpperCase()}</span><h3>${f.f}</h3><ul>${f.t.map(x=>`<li>${x}</li>`).join('')}</ul><span class="st mono">${i<cur?'✓ Completada':i===cur?'En curso':(f.note||'Próximamente')}</span></article>`).join('');
+$('#keys2').innerHTML=KEYS.map(k=>`<div class="kd${k[2]===1?' ok':''}"><span class="d mono">${k[0]}</span><b>${k[1]}</b>${k[2]===1?'<small>Entregado</small>':k[2]?`<small>${k[2]}</small>`:''}</div>`).join('');
+$('#progtxt').textContent=`FASE ${cur+1} DE ${FASES.length} · ${FASES[cur].f.toUpperCase()} · EN CURSO`;
+{const base=$('#tBase'),done=$('#tDone'),L=base.getTotalLength(),pts=FASES.map((_,i)=>base.getPointAtLength(L*(i/(FASES.length-1))));
+ $('#tNodes').innerHTML=pts.map((p,i)=>`<g class="tn${i<cur?' done':i===cur?' cur':''}"><circle class="p" cx="${p.x}" cy="${p.y}" r="9"/><circle class="o" cx="${p.x}" cy="${p.y}" r="9"/><text x="${p.x}" y="${p.y+38}">${FASES[i].m}</text></g>`).join('');
+ const dl=L*(cur/(FASES.length-1));done.style.strokeDasharray=`${dl} ${L}`;done.style.strokeDashoffset=dl;
+ const sat=$('#tSat');sat.style.transform=`translate(${pts[0].x}px,${pts[0].y}px)`;
+ const go=()=>{done.style.strokeDashoffset=0;sat.style.transform=`translate(${pts[cur].x}px,${pts[cur].y-14}px)`;document.querySelectorAll('.ph').forEach(e=>e.classList.add('in'))};
+ if(reduce)go();else new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){go();o.disconnect()}},{threshold:.25}).observe($('#cronograma'));}
+
+// Patrocinadores: añade objetos {n:'Nombre',d:'Tipo de apoyo',logo:'archivo.png' (opcional),web:'https://...'}
+const SPONSORS=[{n:'IES S\'Arenal',d:'Nuestro centro educativo',logo:'iessarenal.png',web:'https://www.iessarenal.net/'},{n:'DonDominio',d:'Alojamiento de nuestra web',logo:'dondominio.png',web:'https://www.dondominio.com'}];
+$('#spons').innerHTML=SPONSORS.map(s=>`<${s.web?'a':'div'} class="sp"${s.web?` href="${s.web}" target="_blank" rel="noopener"`:''}>${s.logo?`<span style="text-align:center;display:grid;gap:10px;justify-items:center"><img src="${s.logo}" alt="${s.n}"><span style="color:var(--mute);font-size:13px">${s.d||''}</span></span>`:`<span style="text-align:center"><b style="font-family:Anton,Impact,sans-serif;font-weight:400;font-size:30px;display:block">${s.n}</b><span style="color:var(--mute);font-size:13px">${s.d||''}</span></span>`}</${s.web?'a':'div'}>`).join('');
+if(!SPONSORS.length)$('#spons').style.display='none';
+
+// Correo
+const GMAIL='https://mail.google.com/mail/?view=cm&fs=1&to=navisengineering12@gmail.com&su=Contacto%20desde%20la%20web%20NAVIS';
+const MAILTO='mailto:navisengineering12@gmail.com?subject=Contacto%20desde%20la%20web%20NAVIS';
+document.querySelectorAll('.gm').forEach(a=>{a.href=coarse?MAILTO:GMAIL;if(!coarse){a.target='_blank';a.rel='noopener'}});
+$('#copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('navisengineering12@gmail.com');$('#copied').textContent='Correo copiado ✓'}catch(e){$('#copied').textContent='Copia a mano: navisengineering12@gmail.com'}});
+
+// Texto con efecto de letras revueltas
+const GL='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*';
+const scr=el=>{if(reduce||el.dataset.d)return;el.dataset.d=1;const nodes=[];const walk=n=>{n.childNodes.forEach(c=>{if(c.nodeType===3&&c.textContent.trim())nodes.push([c,c.textContent]);else if(c.nodeType===1)walk(c)})};walk(el);
+ let f=0;const tot=26;const tick=()=>{f++;nodes.forEach(([n,t])=>{n.textContent=[...t].map((ch,i)=>ch===' '||ch==='\n'?ch:(i/t.length<f/tot-.15?ch:GL[(Math.random()*GL.length)|0])).join('')});if(f<tot+6)requestAnimationFrame(tick);else nodes.forEach(([n,t])=>n.textContent=t)};tick();};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)scr(e.target)}),{threshold:.4});
+document.querySelectorAll('.scr').forEach(e=>io.observe(e));
+// contadores
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||e.target.dataset.d)return;e.target.dataset.d=1;const n=+e.target.dataset.n,t0=performance.now();const st=t=>{const k=clamp((t-t0)/1400,0,1);e.target.textContent=Math.round(n*(1-Math.pow(1-k,3))).toLocaleString('es-ES');if(k<1)requestAnimationFrame(st)};reduce?e.target.textContent=n.toLocaleString('es-ES'):requestAnimationFrame(st)}),{threshold:.6});
+document.querySelectorAll('[data-n]').forEach(e=>cio.observe(e));
+
+
+/* ---------- sonido generado (Web Audio, sin archivos) ---------- */
+let AC=null,SND=false,AU={};
+const startAudio=()=>{AC=new (window.AudioContext||window.webkitAudioContext)();const m=AC.createGain();m.gain.value=0;m.connect(AC.destination);
+ const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;lp.connect(m);
+ [[55,'sawtooth',.035],[55.35,'sawtooth',.035],[82.4,'sine',.07],[110.2,'sine',.03]].forEach(([f,t,v])=>{const o=AC.createOscillator();o.type=t;o.frequency.value=f;const g=AC.createGain();g.gain.value=v;o.connect(g).connect(lp);o.start()});
+ const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const n=AC.createBufferSource();n.buffer=b;n.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=500;bp.Q.value=.8;const wg=AC.createGain();wg.gain.value=0;n.connect(bp).connect(wg).connect(m);n.start();
+ AU={m,bp,wg}};
+const beep=(f=1320,d=.08,v=.05)=>{if(!SND||!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AU.m);o.start(t);o.stop(t+d+.03)};
+$('#sndBtn').addEventListener('click',()=>{try{if(!AC)startAudio();SND=!SND;AC.resume();AU.m.gain.setTargetAtTime(SND?.55:0,AC.currentTime,.4);$('#sndBtn').setAttribute('aria-pressed',SND);$('#sndBtn').setAttribute('aria-label',SND?'Silenciar':'Activar sonido');if(SND){beep(880);setTimeout(()=>beep(1320),110)}}catch(e){}});
+window.__navisSound=(w,f)=>{if(!SND||!AC)return;AU.wg.gain.setTargetAtTime(w,AC.currentTime,.3);AU.bp.frequency.setTargetAtTime(f,AC.currentTime,.3)};
+window.__beep=beep;
+
+/* ---------- cursor de mira ---------- */
+{const c=$('#cur');let x=-99,y=-99,cx=-99,cy=-99;if(matchMedia('(hover:hover)').matches&&!reduce){
+ addEventListener('pointermove',e=>{x=e.clientX;y=e.clientY;c.style.opacity=1;c.classList.toggle('big',!!e.target.closest('a,button,.mem,.sp'))});
+ addEventListener('pointerleave',()=>c.style.opacity=0);
+ const f=()=>{cx+=(x-cx)*.22;cy+=(y-cy)*.22;c.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(f)};f();}}
+/* ---------- loader ---------- */
+{let n=reduce?0:10;const cd=$('#cd'),bar=$('#ldbar');
+ const step=()=>{cd.textContent=n>0?'T−'+n:'T−0';bar.style.width=((10-n)*10)+'%';if(n<=0){$('#ldtxt').textContent='DESPEGUE';setTimeout(()=>$('#loader').classList.add('off'),250);return}n--;setTimeout(step,140)};step();}
+
+/* ---------- three ---------- */
+const canvas=$('#gl');
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){canvas.style.display='none'}
+if(renderer){
+const narrow=()=>innerWidth/innerHeight<.8;
+const DPR=Math.min(devicePixelRatio,coarse?1.5:1.75);
+renderer.setPixelRatio(DPR);
+renderer.setClearColor(0x000000,0);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(35,1,.05,4000);
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
+const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(3,4,5);scene.add(key);
+const rim=new THREE.DirectionalLight(0xe8b04b,3);rim.position.set(-4,1.5,-3);scene.add(rim);
+scene.add(new THREE.AmbientLight(0x8899cc,.25));
+
+/* textures */
+const ctex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};
+const bandTex=ctex(2048,256,(g,w,h)=>{g.fillStyle='#0e1830';g.fillRect(0,0,w,h);g.fillStyle='#e8b04b';g.fillRect(0,10,w,4);g.fillRect(0,h-14,w,4);g.font='120px Anton, Impact, sans-serif';g.textBaseline='middle';
+  const txt=['NAVIS','✦','CANSAT 26·27','✦','NAVIS','✦','IES S\'ARENAL','✦'];let x=30;txt.forEach(s=>{g.fillStyle=s==='✦'?'#e8b04b':'#eef0f5';g.fillText(s,x,h/2+6);x+=g.measureText(s).width+48})});
+const pcbTex=ctex(512,512,(g,w,h)=>{g.fillStyle='#0b2b2a';g.fillRect(0,0,w,h);g.strokeStyle='#c99a3e';g.lineWidth=3;for(let i=0;i<46;i++){g.beginPath();let x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);for(let k=0;k<4;k++){Math.random()<.5?x+=(Math.random()-.5)*180:y+=(Math.random()-.5)*180;g.lineTo(x,y)}g.stroke()}g.fillStyle='#e8b04b';for(let i=0;i<90;i++){g.beginPath();g.arc(Math.random()*w,Math.random()*h,5,0,7);g.fill()}});
+const soft=ctex(128,128,(g,w,h)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.4,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
+
+/* materials */
+const M={
+ shell:new THREE.MeshPhysicalMaterial({color:0x182a52,metalness:.85,roughness:.3,clearcoat:.7,clearcoatRoughness:.2,side:THREE.DoubleSide}),
+ gold:new THREE.MeshPhysicalMaterial({color:0xe8b04b,metalness:1,roughness:.22}),
+ dark:new THREE.MeshStandardMaterial({color:0x07090f,metalness:.5,roughness:.55}),
+ steel:new THREE.MeshStandardMaterial({color:0xd5dae2,metalness:1,roughness:.2}),
+ pcb:new THREE.MeshStandardMaterial({map:pcbTex,metalness:.3,roughness:.6}),
+ chip:new THREE.MeshStandardMaterial({color:0x0a0a0d,metalness:.2,roughness:.4}),
+ servo:new THREE.MeshStandardMaterial({color:0x2346c2,metalness:.1,roughness:.45}),
+ white:new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:.4}),
+ bat:new THREE.MeshStandardMaterial({color:0x232a3a,metalness:.5,roughness:.35}),
+ cer:new THREE.MeshStandardMaterial({color:0xc9a25a,metalness:.2,roughness:.5}),
+};
+const mesh=(geo,mat,p=[0,0,0],r=[0,0,0])=>{const m=new THREE.Mesh(geo,mat);m.position.set(...p);m.rotation.set(...r);return m};
+
+/* ---------- CanSat ---------- */
+const R=.33,H=1.0;
+const rig=new THREE.Group();scene.add(rig);
+const can=new THREE.Group();rig.add(can);
+const halves=[];
+for(let i=0;i<2;i++){
+  const h=new THREE.Group();can.add(h);halves.push(h);
+  h.add(mesh(new THREE.CylinderGeometry(R,R,H,64,1,true,i*Math.PI,Math.PI),M.shell));
+  const bt=bandTex.clone();bt.needsUpdate=true;bt.wrapS=THREE.RepeatWrapping;bt.repeat.set(.5,1);bt.offset.set(i*.5,0);
+  h.add(mesh(new THREE.CylinderGeometry(R+.004,R+.004,.26,64,1,true,i*Math.PI,Math.PI),new THREE.MeshPhysicalMaterial({map:bt,metalness:.5,roughness:.35,clearcoat:.5,side:THREE.DoubleSide}),[0,.12,0]));
+  for(let k=0;k<5;k++){const t=i*Math.PI+(k+.5)*Math.PI/5;const s=mesh(new THREE.BoxGeometry(.03,.26,.012),M.dark,[Math.sin(t)*(R+.004),-.25,Math.cos(t)*(R+.004)],[0,t,0]);h.add(s)}
+  for(let k=0;k<3;k++){const t=i*Math.PI+(k+.5)*Math.PI/3;h.add(mesh(new THREE.CylinderGeometry(.018,.018,.012,12),M.steel,[Math.sin(t)*(R+.006),.36,Math.cos(t)*(R+.006)],[Math.PI/2,0,-t]).rotateOnAxis(new THREE.Vector3(0,0,1),0))}
+}
+// tapas
+const top=new THREE.Group(),bot=new THREE.Group();can.add(top,bot);
+top.position.y=H/2;bot.position.y=-H/2;
+top.add(mesh(new THREE.CylinderGeometry(R+.012,R+.012,.06,64),M.gold));
+top.add(mesh(new THREE.CylinderGeometry(R-.02,R-.02,.065,64),M.dark,[0,.003,0]));
+for(let k=0;k<8;k++){const t=k/8*Math.PI*2;top.add(mesh(new THREE.CylinderGeometry(.022,.022,.02,12),M.steel,[Math.sin(t)*.25,.04,Math.cos(t)*.25]))}
+top.add(mesh(new THREE.CylinderGeometry(.008,.012,.42,8),M.steel,[.1,.24,0]));
+top.add(mesh(new THREE.SphereGeometry(.022,16,12),M.gold,[.1,.46,0]));
+top.add(mesh(new THREE.TorusGeometry(.045,.008,8,24),M.gold,[-.1,.05,.05],[Math.PI/2,0,0]));
+bot.add(mesh(new THREE.CylinderGeometry(R+.012,R+.012,.06,64),M.gold));
+bot.add(mesh(new THREE.CylinderGeometry(R-.02,R-.02,.065,64),M.dark,[0,-.003,0]));
+bot.add(mesh(new THREE.BoxGeometry(.08,.05,.04),new THREE.MeshStandardMaterial({color:0xe8b04b,emissive:0x6b4a10,metalness:.4,roughness:.4}),[0,-.05,.2]));
+// interior
+const inner=new THREE.Group();can.add(inner);
+const parts=[];
+const part=(obj,y,label,side)=>{obj.position.y=y;obj.userData.y=y;inner.add(obj);if(label)parts.push({obj,label,side});return obj};
+const board=()=>{const g=new THREE.Group();g.add(mesh(new THREE.CylinderGeometry(.29,.29,.018,48),M.pcb));for(let i=0;i<5;i++)g.add(mesh(new THREE.BoxGeometry(.05+Math.random()*.06,.02,.05+Math.random()*.05),M.chip,[(Math.random()-.5)*.3,.018,(Math.random()-.5)*.3]));return g};
+{const g=new THREE.Group();for(const x of[-.08,.08]){g.add(mesh(new THREE.CylinderGeometry(.065,.065,.42,24),M.bat,[x,0,0],[0,0,Math.PI/2]));g.add(mesh(new THREE.CylinderGeometry(.066,.066,.03,24),M.gold,[x,0,0],[0,0,Math.PI/2]).translateY(.2))}part(g,-.33,'Baterías Li-Ion 9 V','r')}
+{const g=new THREE.Group();for(const x of[-.12,.12]){g.add(mesh(new THREE.BoxGeometry(.2,.11,.11),M.servo,[x,0,0]));g.add(mesh(new THREE.CylinderGeometry(.03,.03,.03,16),M.white,[x+.05*Math.sign(x),.07,0]));g.add(mesh(new THREE.BoxGeometry(.1,.01,.02),M.white,[x+.05*Math.sign(x),.09,0]))}part(g,-.15,'2 servos MG90S','l')}
+part(board(),.0,'Arduino y giroscopio','r');
+{const g=board();g.add(mesh(new THREE.BoxGeometry(.12,.025,.08),new THREE.MeshStandardMaterial({color:0x1c3d8f,roughness:.4}),[.06,.025,0]));g.add(mesh(new THREE.TorusGeometry(.025,.006,8,20),M.steel,[-.1,.04,.05]));part(g,.14,'Radio · telemetría','l')}
+{const g=board();g.add(mesh(new THREE.BoxGeometry(.08,.02,.08),new THREE.MeshStandardMaterial({color:0x6b3fd1,roughness:.4}),[-.05,.02,.04]));part(g,.28,'Sensor de temperatura y presión','r')}
+{const g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(.16,.035,.16),M.cer));g.add(mesh(new THREE.CylinderGeometry(.03,.03,.04,16),M.gold,[0,.01,0]));part(g,.4,'GPS','l')}
+parts.push({obj:halves[0],label:'Estructura impresa en 3D',side:'r',off:new THREE.Vector3(R,-.25,0)});
+can.traverse(o=>{if(o.isMesh){o.castShadow=false}});
+
+/* ---------- Parafoil ---------- */
+const wing=new THREE.Group();rig.add(wing);
+const WG=new THREE.PlaneGeometry(2.7,.95,36,6);WG.rotateX(-Math.PI/2);
+{const p=WG.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,-.42*Math.pow(x/1.35,2)+.08*Math.cos(z*3.3))}WG.computeVertexNormals()}
+const wTop=new THREE.Mesh(WG,new THREE.MeshStandardMaterial({color:0xe8b04b,roughness:.55,metalness:.1,side:THREE.FrontSide}));
+const wBot=new THREE.Mesh(WG,new THREE.MeshStandardMaterial({color:0x14213d,roughness:.7,side:THREE.BackSide}));
+wing.add(wTop,wBot);
+for(let i=-6;i<=6;i++){const x=i/6*1.3;wing.add(mesh(new THREE.BoxGeometry(.006,.09,.95),new THREE.MeshStandardMaterial({color:0x0b1530}),[x,-.42*Math.pow(x/1.35,2)-.04,0]))}
+wing.position.y=2.25;
+const lineGeo=new THREE.BufferGeometry();const LP=[];
+for(const x of[-1.3,-.65,0,.65,1.3])for(const z of[-.4,.4]){LP.push(x,2.25-.42*Math.pow(x/1.35,2),z, 0,.6,0)}
+lineGeo.setAttribute('position',new THREE.Float32BufferAttribute(LP,3));
+const lines=new THREE.LineSegments(lineGeo,new THREE.LineBasicMaterial({color:0xe8b04b,transparent:true,opacity:.7}));rig.add(lines);
+
+/* ---------- Estrellas ---------- */
+const SN=coarse?1400:3200;const sp=new Float32Array(SN*3),ss2=new Float32Array(SN);
+for(let i=0;i<SN;i++){const v=new THREE.Vector3().randomDirection().multiplyScalar(160+Math.random()*200);sp.set([v.x,v.y,v.z],i*3);ss2[i]=Math.random()}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));sg.setAttribute('s',new THREE.BufferAttribute(ss2,1));
+const starMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:{value:0},uO:{value:1},uP:{value:DPR}},
+ vertexShader:`attribute float s;varying float vA;uniform float uT,uP;void main(){vA=.45+.55*sin(uT*1.5+s*40.);vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=(1.+s*2.2)*uP;gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`varying float vA;uniform float uO;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,0.,d);gl_FragColor=vec4(vec3(1.,.95,.85),a*vA*uO);}`});
+const stars=new THREE.Points(sg,starMat);scene.add(stars);
+
+/* ---------- Tierra ---------- */
+const NOISE=`float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*noise(p);p*=2.03;a*=.5;}return s;}`;
+const earth=new THREE.Group();scene.add(earth);
+const eMat=new THREE.ShaderMaterial({transparent:true,uniforms:{uO:{value:1},uSun:{value:new THREE.Vector3(.6,.5,.4).normalize()}},
+ vertexShader:`varying vec3 vN,vP,vW;void main(){vN=normalize(mat3(modelMatrix)*normal);vP=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:NOISE+`uniform float uO;uniform vec3 uSun;varying vec3 vN,vP,vW;void main(){vec3 n=normalize(vN);vec3 v=normalize(cameraPosition-vW);
+ float land=smoothstep(.52,.58,fbm(vP*.045+3.));float day=dot(n,uSun);
+ vec3 c=mix(vec3(.015,.04,.10),vec3(.09,.10,.12),land)*(.12+1.3*max(day,0.));
+ float cl=smoothstep(.55,.75,fbm(vP*.09+vec3(9.,1.,4.)));c=mix(c,vec3(.75,.8,.9)*max(day,0.)*.9,cl*.6);
+ float city=step(.83,noise(vP*1.6))*land*smoothstep(.15,-.25,day);c+=vec3(1.,.72,.32)*city;
+ float fr=pow(1.-max(dot(n,v),0.),3.5);c+=vec3(.25,.55,1.)*fr*1.4*smoothstep(-.4,.3,day);
+ gl_FragColor=vec4(c,uO);}`});
+const ER=50;earth.add(new THREE.Mesh(new THREE.SphereGeometry(ER,96,64),eMat));
+const aMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.BackSide,uniforms:{uO:{value:1}},
+ vertexShader:`varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform float uO;varying vec3 vN;void main(){float i=pow(clamp(.62+dot(vN,vec3(0,0,1.)),0.,1.),5.);gl_FragColor=vec4(vec3(.3,.6,1.)*i*1.6,i*uO);}`});
+earth.add(new THREE.Mesh(new THREE.SphereGeometry(ER*1.045,96,64),aMat));
+earth.position.set(0,-52.2,-8);
+
+/* ---------- Cielo ---------- */
+const SUN=new THREE.Vector3(-.55,.09,-1).normalize();
+const skyMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.BackSide,uniforms:{uO:{value:0},uSun:{value:SUN}},
+ vertexShader:`varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform float uO;uniform vec3 uSun;varying vec3 vD;void main(){vec3 d=normalize(vD);float y=d.y;
+ vec3 zen=vec3(.02,.05,.13),mid=vec3(.09,.15,.32),hor=vec3(.86,.55,.28);
+ vec3 c=mix(hor,mid,smoothstep(-.02,.22,y));c=mix(c,zen,smoothstep(.2,.8,y));c=mix(c,vec3(.03,.05,.1),smoothstep(0.,-.3,y));
+ float s=max(dot(d,uSun),0.);c+=vec3(1.,.72,.38)*(pow(s,300.)*3.+pow(s,12.)*.35+pow(s,3.)*.08);
+ gl_FragColor=vec4(c,uO);}`});
+const sky=new THREE.Mesh(new THREE.SphereGeometry(1500,48,24),skyMat);sky.renderOrder=-10;scene.add(sky);
+const FOG=new THREE.Color(.55,.40,.30);
+
+/* ---------- Nubes ---------- */
+const cloudTex=[0,1,2].map(k=>ctex(256,160,(g,w,h)=>{for(let i=0;i<22;i++){const x=w*.2+Math.random()*w*.6,y=h*.35+Math.random()*h*.35,r=18+Math.random()*42;
+  const gr=g.createRadialGradient(x,y-r*.3,0,x,y,r);gr.addColorStop(0,'rgba(255,244,228,.95)');gr.addColorStop(.6,'rgba(200,205,225,.5)');gr.addColorStop(1,'rgba(160,170,200,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}}));
+const clouds=new THREE.Group();scene.add(clouds);
+const CN=coarse?30:55;const cMats=[];
+for(let i=0;i<CN;i++){const m=new THREE.SpriteMaterial({map:cloudTex[i%3],color:0xffffff,transparent:true,opacity:0,depthWrite:false,toneMapped:false});cMats.push(m);const s=new THREE.Sprite(m);const a=Math.random()*Math.PI*2,r=9+Math.random()*40;s.position.set(Math.cos(a)*r,(Math.random()-.5)*18,Math.sin(a)*r);const k=8+Math.random()*12;s.scale.set(k,k*.62,1);s.userData.o=.22+Math.random()*.3;clouds.add(s)}
+
+/* ---------- Mallorca ---------- */
+// Contorno real (Natural Earth 1:10m). Relieve aproximado generado a partir del contorno.
+const MAP={lon0:2.22,lon1:3.58,lat0:39.08,lat1:40.04,W:640,H:452};
+const LL=[2.8811,39.6822]; // Aeròdrom de Binissalem (LEIS), punto de referencia según la guía VFR de ENAIRE
+const KX=Math.cos(39.6*Math.PI/180)*111.32*4,KY=110.57*4; // unidades por grado (1 unidad = 250 m)
+const E=2.5,S1=25; // exageración vertical · escala final (1 unidad = 10 m al aterrizar)
+let HM=null,H0L=0;
+const hMeters=(lu,lz)=>{if(!HM)return 0;const lon=LL[0]+lu/KX,lat=LL[1]-lz/KY;
+ const px=(lon-MAP.lon0)/(MAP.lon1-MAP.lon0)*(MAP.W-1),py=(MAP.lat1-lat)/(MAP.lat1-MAP.lat0)*(MAP.H-1);
+ if(px<0||py<0||px>MAP.W-2||py>MAP.H-2)return -40;const ix=Math.floor(px),iy=Math.floor(py),fx=px-ix,fy=py-iy,W=MAP.W;
+ const a=HM[iy*W+ix],b=HM[iy*W+ix+1],c=HM[(iy+1)*W+ix],d=HM[(iy+1)*W+ix+1];return lerp(lerp(a,b,fx),lerp(c,d,fx),fy)};
+const hLocal=(lu,lz)=>hMeters(lu,lz)*E/250-H0L;
+const ground=(x,z)=>S1*hLocal(x/S1,z/S1); // altura del suelo en la escala final (aterrizaje)
+const LOC=(lon,lat)=>[(lon-LL[0])*KX,-(lat-LL[1])*KY];
+const tGroup=new THREE.Group();scene.add(tGroup);tGroup.visible=false;
+const tMat=new THREE.ShaderMaterial({transparent:true,uniforms:{uT:{value:0},uO:{value:0},uFog:{value:FOG},uFk:{value:.004},uH0:{value:0},uS:{value:1}},
+ vertexShader:`varying vec3 vW,vN;varying float vH;varying vec2 vXZ;void main(){vH=position.y;vXZ=position.xz;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform float uT,uO,uFk,uH0,uS;uniform vec3 uFog;varying vec3 vW,vN;varying float vH;varying vec2 vXZ;
+ float ln(float v,float w){float f=abs(fract(v+.5)-.5);return 1.-smoothstep(0.,w*1.2,f);}
+ float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ void main(){vec3 n=normalize(vN);float e=vH+uH0;
+ float l=max(dot(n,normalize(vec3(-.55,.55,-.6))),0.);
+ vec3 low=vec3(.34,.29,.18),mid=vec3(.22,.27,.16),high=vec3(.46,.43,.40);
+ vec3 c=mix(low,mid,smoothstep(.3,2.,e));c=mix(c,high,smoothstep(3.,8.,e));
+ vec2 q=vXZ*15.+vec2(sin(vXZ.y*21.)*.35+sin(vXZ.y*53.)*.12,sin(vXZ.x*17.)*.35+sin(vXZ.x*47.)*.12);vec2 cell=floor(q);float hc=hs(cell);float vine=step(hc,.3)*smoothstep(.35,.5,abs(fract(q.x*7.)-.5)*2.);vec3 fld=hc<.3?mix(vec3(.42,.36,.2),vec3(.2,.27,.12),vine):hc<.55?vec3(.27,.31,.17):hc<.8?vec3(.38,.27,.17):vec3(.33,.33,.24);c=mix(c,fld,.55*(1.-smoothstep(1.5,4.,e)));vec2 fq=fract(q);float ed=min(min(fq.x,1.-fq.x),min(fq.y,1.-fq.y));float fw=fwidth(q.x);c*=1.-.45*(1.-smoothstep(0.,fw*1.6,ed))*smoothstep(.35,.08,fw);
+ c*=.45+1.35*l;c+=vec3(.55,.38,.2)*pow(l,6.)*.35;
+ float hh=e*1.;c+=vec3(.91,.69,.29)*ln(hh,fwidth(hh))*.22*smoothstep(.3,1.,e);
+ c=mix(c,vec3(.75,.88,.95),(1.-smoothstep(0.,.12,e))*step(-.05,e)*.85);
+ float d=length(vXZ);float aa=fwidth(d);float p=.65+.35*sin(uT*2.4-d*40.);float r=0.;
+ for(int i=0;i<4;i++){float rr=(2.+float(i)*float(i)*1.4)/25.;r+=1.-smoothstep(0.,aa*1.5+.004,abs(d-rr));}
+ r+=1.-smoothstep(.02,.03,d);
+ float b=(1.-smoothstep(0.,aa*2.+.05,abs(d-3.*fract(uT*.25))))*(1.-fract(uT*.25));
+ c+=vec3(1.,.74,.32)*(r*1.6*p+b*1.2+(1.-smoothstep(0.,aa*2.+.04,abs(d-1.5)))*.5);
+ float dist=length(vW-cameraPosition);float f=1.-exp(-pow(dist*uFk,1.4));c=mix(c,uFog,f);
+ gl_FragColor=vec4(c,uO);}`});
+const sMat=new THREE.ShaderMaterial({transparent:true,uniforms:{uT:{value:0},uO:{value:0},uFog:{value:FOG},uFk:{value:.004},uSun:{value:SUN}},
+ vertexShader:`varying vec3 vW;varying vec2 vXZ;void main(){vXZ=position.xz;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform float uT,uO,uFk;uniform vec3 uFog,uSun;varying vec3 vW;varying vec2 vXZ;
+ void main(){float dist=length(vW-cameraPosition);float am=1./(1.+dist*.02);vec2 p=vXZ*2.;float w=sin(p.x*1.7+uT*.9)*.5+sin(p.y*2.3-uT*.7)*.5+sin((p.x+p.y)*3.1+uT*1.3)*.3;
+ vec3 n=normalize(vec3(cos(p.x*1.7+uT*.9)*.08*am,1.,(cos(p.y*2.3-uT*.7)*.08+w*.02)*am));
+ vec3 v=normalize(cameraPosition-vW);vec3 h=normalize(uSun+v);float sp=pow(max(dot(n,h),0.),180.);
+ float fr=pow(1.-max(dot(v,vec3(0,1,0)),0.),4.);
+ vec3 c=mix(vec3(.01,.05,.11),vec3(.05,.13,.24),.5+.5*w*.3);c=mix(c,vec3(.55,.42,.33),fr*.6);c+=vec3(1.,.75,.4)*sp*2.2*am;
+ float f=1.-exp(-pow(dist*uFk,1.4));c=mix(c,uFog,f);
+ gl_FragColor=vec4(c,uO);}`});
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000,1,1).rotateX(-Math.PI/2),sMat);tGroup.add(sea);
+let landMesh=null,rwMesh=null;
+{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=MAP.W;c.height=MAP.H;const g=c.getContext('2d');g.drawImage(img,0,0);
+ const px=g.getImageData(0,0,MAP.W,MAP.H).data;HM=new Float32Array(MAP.W*MAP.H);for(let i=0;i<HM.length;i++){const v=px[i*4];HM[i]=v===0?-40:(v-1)/254*1450}
+ H0L=hMeters(0,0)*E/250;tMat.uniforms.uH0.value=H0L;sea.position.y=-H0L;decoBuild();
+ const wU=(MAP.lon1-MAP.lon0)*KX,hU=(MAP.lat1-MAP.lat0)*KY,cx=((MAP.lon0+MAP.lon1)/2-LL[0])*KX,cz=-((MAP.lat0+MAP.lat1)/2-LL[1])*KY;
+ const SX=coarse?230:440,SZ=Math.round(SX*hU/wU);const geo=new THREE.PlaneGeometry(wU,hU,SX,SZ);geo.rotateX(-Math.PI/2);
+ const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)+cx,z=p.getZ(i)+cz;p.setXYZ(i,x,hLocal(x,z)-(hMeters(x,z)<0?.15:0),z)}geo.computeVertexNormals();
+ landMesh=new THREE.Mesh(geo,tMat);tGroup.add(landMesh);
+ {const rt=ctex(64,512,(g,w,h)=>{g.fillStyle='#8a6a45';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=`rgba(${60+Math.random()*60},${45+Math.random()*40},30,.25)`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}g.fillStyle='#f2efe6';g.font='bold 30px Inter, sans-serif';g.textAlign='center';g.save();g.translate(w/2,h-40);g.fillText('04',0,0);g.restore();g.save();g.translate(w/2,40);g.rotate(Math.PI);g.fillText('22',0,0);g.restore();for(let y=60;y<h-60;y+=40){g.fillRect(2,y,4,14);g.fillRect(w-6,y,4,14)}});
+  const rw=new THREE.Mesh(new THREE.PlaneGeometry(18/250,228/250).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:rt,transparent:true,opacity:1,polygonOffset:true,polygonOffsetFactor:-4,depthWrite:false}));
+  rw.rotation.y=-RW;rw.position.set(0,hLocal(0,0)+.004,0);rw.renderOrder=2;tGroup.add(rw);rwMesh=rw;}
+ PLACES.forEach(q=>{const l=LOC(q[1],q[2]);q.v=new THREE.Vector3(l[0],Math.max(hLocal(l[0],l[1]),-H0L)+.4,l[1])});};
+ img.src='mallorca-relieve.png';}
+// Lugares (coordenadas aproximadas)
+const PLACES=[['Aeròdrom de Binissalem · diana',2.8811,39.6822,1],['Binissalem',2.8433,39.6876],['Inca',2.9119,39.7210],['Llucmajor',2.8906,39.4903],['Palma',2.6502,39.5696],["S'Arenal",2.748,39.500],['Serra de Tramuntana',2.80,39.79],['Puig de Randa',2.935,39.525],['Manacor',3.209,39.570],['Alcúdia',3.121,39.853],['Cap de Formentor',3.205,39.955]];
+const plWrap=document.createElement('div');plWrap.id='places';document.body.appendChild(plWrap);
+PLACES.forEach(q=>{const d=document.createElement('div');d.className='pl'+(q[3]?' t':'');d.textContent=q[0];plWrap.appendChild(d);q.el=d});
+// árboles y casas alrededor de la diana (ilustrativo)
+const deco=new THREE.Group();scene.add(deco);deco.visible=false;
+const RW=42*Math.PI/180,RD=new THREE.Vector3(Math.sin(RW),0,-Math.cos(RW)),RP=new THREE.Vector3(Math.cos(RW),0,Math.sin(RW)); // pista 04/22
+const decoBuild=()=>{const TN=coarse?260:620,tr=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.34,1),new THREE.MeshStandardMaterial({color:0x3d4a26,roughness:.9}),TN);
+ const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),sc=new THREE.Vector3();let n=0;
+ while(n<TN){const a=Math.random()*Math.PI*2,r=4+Math.random()*90,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x*RD.x+z*RD.z)<15&&Math.abs(x*RP.x+z*RP.z)<7)continue;const k=.7+Math.random()*.9;v.set(x,ground(x,z)+k*.45,z);sc.set(k,k*.8,k);m4.compose(v,q,sc);tr.setMatrixAt(n++,m4)}deco.add(tr);
+ const HN=3,hs=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0xe9dcc2,roughness:.7}),HN);
+ for(let i=0;i<HN;i++){const x=-RP.x*5.5+RD.x*(-6+i*2.4),z=-RP.z*5.5+RD.z*(-6+i*2.4);v.set(x,ground(x,z)+.45,z);sc.set(1.7,.9,1.3);q.setFromAxisAngle(new THREE.Vector3(0,1,0),-RW);m4.compose(v,q,sc);hs.setMatrixAt(i,m4)}deco.add(hs);};
+// sombra de contacto
+const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.6).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:ctex(128,128,(g,w,h)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(0,0,0,.75)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,w,h)}),transparent:true,depthWrite:false}));scene.add(shadow);
+
+
+/* ---------- Keyframes (T = índice de sección + progreso) ---------- */
+// c: posición del CanSat · sp: giro extra · ex: despiece · wg: parafoil · dr: descenso · cp/ct: cámara y objetivo
+// e: Tierra · s: estrellas · gi: texto gigante · sk: cielo
+const F=[
+ {t:0,  c:[0,0,0], sp:0,  ex:0,wg:0,dr:0,cp:[0,.1,3.7],ct:[0,0,0], e:1,s:1,gi:1,sk:0},
+ {t:.7, c:[0,.04,0],sp:.9,ex:0,wg:0,dr:0,cp:[0,.05,3.3],ct:[0,0,0], e:1,s:1,gi:.0,sk:0},
+ {t:1.25,c:[.8,0,0],sp:2.2,ex:0,wg:0,dr:0,cp:[0,.25,3.9],ct:[.25,0,0],e:.55,s:1,gi:0,sk:0},
+ {t:1.9,c:[.8,0,0],sp:3.6,ex:0,wg:0,dr:0,cp:[-.3,.5,3.7],ct:[.3,.05,0],e:.5,s:1,gi:0,sk:0},
+ {t:2.2,c:[.2,0,0],sp:4.1,ex:0,wg:0,dr:0,cp:[0,.55,5.4],ct:[.2,0,0],e:.3,s:1,gi:0,sk:0},
+ {t:2.42,c:[.2,0,0],sp:4.4,ex:1,wg:0,dr:0,cp:[0,.55,5.6],ct:[.2,0,0],e:.25,s:1,gi:0,sk:0},
+ {t:2.78,c:[.2,0,0],sp:5.0,ex:1,wg:0,dr:0,cp:[.4,.4,5.6],ct:[.2,0,0],e:.25,s:1,gi:0,sk:0},
+ {t:3.0,c:[0,-.4,0],sp:5.4,ex:0,wg:0,dr:0,cp:[1.6,.3,5.6],ct:[0,.3,0],e:.35,s:1,gi:0,sk:0},
+ {t:3.5,c:[0,-.55,0],sp:6.2,ex:0,wg:1,dr:0,cp:[2.6,1.1,6.2],ct:[0,.6,0],e:.45,s:1,gi:0,sk:0},
+ {t:3.95,c:[0,-.6,0],sp:6.6,ex:0,wg:1,dr:0,cp:[-1.8,1.3,6.6],ct:[0,.6,0],e:.5,s:1,gi:0,sk:0},
+ {t:4.05,c:[0,-.6,0],sp:6.6,ex:0,wg:1,dr:0,cp:[0,1.2,6.8],ct:[0,.4,0],e:.5,s:1,gi:0,sk:0},
+ {t:4.35,c:[0,-.6,0],sp:6.6,ex:0,wg:1,dr:.3,cp:[2.4,4.6,5.4],ct:[0,-1.6,0],e:0,s:.25,gi:0,sk:.7},
+ {t:4.7,c:[0,-.6,0],sp:6.6,ex:0,wg:1,dr:.72,cp:[-2.6,4.2,5.4],ct:[0,-1.4,0],e:0,s:0,gi:0,sk:1},
+ {t:5.0,c:[0,-.6,0],sp:6.6,ex:0,wg:1,dr:1,cp:[1.6,2.2,5],ct:[0,-.7,0],e:0,s:0,gi:0,sk:1},
+ {t:5.55,c:[0,-.6,0],sp:6.6,ex:0,wg:1,dr:1,cp:[6,9,15],ct:[-3,-1,0],e:0,s:0,gi:0,sk:1},
+ {t:6.0,c:[0,-.6,0],sp:6.6,ex:0,wg:1,dr:1,cp:[0,16,22],ct:[0,-1,0],e:0,s:0,gi:0,sk:1},
+ {t:7.0,c:[0,-.6,0],sp:6.6,ex:0,wg:1,dr:1,cp:[0,30,30],ct:[0,0,0],e:0,s:0,gi:0,sk:1}];
+const st={};
+const sample=T=>{let i=0;while(i<F.length-2&&T>F[i+1].t)i++;const a=F[i],b=F[i+1];const k=ss(clamp((T-a.t)/(b.t-a.t),0,1));
+ for(const key in a){if(key==='t')continue;const A=a[key],B=b[key];st[key]=Array.isArray(A)?A.map((v,j)=>lerp(v,B[j],k)):lerp(A,B,k)}};
+
+/* ---------- scroll ---------- */
+const secs=[...document.querySelectorAll('[data-k]')];
+let sy=scrollY,T=0;
+const calcT=()=>{const vh=innerHeight;let T2=0;secs.forEach((el,i)=>{const top=el.offsetTop,h=el.offsetHeight;if(sy>=top-1){const span=i<secs.length-1?Math.max(1,h-vh):Math.max(1,h-vh);T2=i+clamp((sy-top)/span,0,1)}});return T2};
+
+/* ---------- drag con inercia ---------- */
+let rotV=0,rotY=0,drag=null;
+addEventListener('pointerdown',e=>{if(T>2.5||document.body.classList.contains('playing'))return;if(e.target.closest('a,button'))return;drag={x:e.clientX}});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;drag.x=e.clientX;rotV=dx*.006});
+addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
+let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+
+/* ---------- etiquetas del despiece ---------- */
+const lbWrap=$('#labels');
+parts.forEach(p=>{const d=document.createElement('div');d.className='lb '+p.side;d.innerHTML='<i></i><span></span>';d.querySelector('span').textContent=p.label;lbWrap.appendChild(d);p.el=d});
+const tmpV=new THREE.Vector3();
+
+/* ---------- textos del descenso ---------- */
+const PH=[[0,'Separación','En la fase regional, el CanSat se suelta a unos 500 m desde un cohete o un dron.'],[.18,'Despliegue','Se abre el parafoil y frena la caída.'],[.42,'Telemetría','Temperatura y presión viajan por radio a la estación de tierra.'],[.66,'Guiado GPS','Los servos tiran de las cuerdas para corregir el rumbo.'],[.9,'Aterrizaje','Diana: Aeròdrom de Binissalem, Mallorca.']];
+let lastPh=-1;
+
+/* ---------- juego ---------- */
+const G={on:false,run:false,done:false,x:0,z:0,alt:0,hd:0,turn:0,brake:0,wx:0,wz:0,wa:0,ws:0,diff:1,mode:0,bat:100,cam:0,t:0,acc:0,vs:0,sig:[],lost:false,trail:[],data:[],keys:{l:0,r:0,b:0},btn:{l:0,r:0,b:0}};
+const TY=-1.18,A0=50,H0=500,UNIT=10; // escala de aterrizaje: 1 unidad = 10 m
+const DIFF=[{w:[.12,.3],g:.15,loss:0},{w:[.32,.55],g:.35,loss:1},{w:[.6,.85],g:.6,loss:2}];
+const MODES=['Tú diriges el CanSat desde la estación de tierra con los servos, como en nuestra idea de control remoto.','El CanSat se guía solo hacia la diana con su GPS. Tú solo decides cuándo frenar. Observa cómo lo hace el algoritmo.'];
+const atm=h=>[15-.0065*h,1013.25*Math.pow(1-2.25577e-5*h,5.25588)];
+let best=null;try{best=JSON.parse(localStorage.getItem('navis-best2'))}catch(e){}
+const showBest=()=>{$('#best').textContent=best?`TU MEJOR PUNTUACIÓN: ${best.s} PUNTOS · ${best.d} M DE LA DIANA`:''};showBest();
+const panel=id=>['#gMenu','#res'].forEach(p=>$(p).classList.toggle('on',p===id));
+const seg=(id,key,cb)=>{const w=$(id);w.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;w.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));G[key]=+b.dataset.v;cb&&cb()})};
+seg('#gDiff','diff',()=>reset());seg('#gMode','mode',()=>{$('#gModeTxt').textContent=MODES[G.mode]});$('#gModeTxt').textContent=MODES[0];
+const reset=()=>{const D=DIFF[G.diff];const a=Math.random()*Math.PI*2,d=22+Math.random()*10;G.x=Math.cos(a)*d;G.z=Math.sin(a)*d;G.alt=A0;G.hd=Math.atan2(-G.x,-G.z)+(Math.random()-.5)*1.4;
+ G.wa=Math.random()*Math.PI*2;G.ws=D.w[0]+Math.random()*(D.w[1]-D.w[0]);G.wx=Math.cos(G.wa)*G.ws;G.wz=Math.sin(G.wa)*G.ws;
+ G.bat=100;G.t=0;G.acc=0;G.done=false;G.turn=0;G.brake=0;G.vs=0;G.trail=[];G.data=[];G.lost=false;
+ G.sig=[];for(let i=0;i<D.loss;i++){const s=5+i*12+Math.random()*8;G.sig.push([s,s+2.5+Math.random()*1.5])}};
+const openGame=()=>{G.on=true;G.run=false;document.body.classList.add('playing');document.documentElement.style.overflow='hidden';reset();panel('#gMenu');$('#gGo').focus()};
+const launch=()=>{reset();G.run=true;panel(null)};
+const endGame=()=>{G.on=false;G.run=false;document.body.classList.remove('playing');document.documentElement.style.overflow='';panel(null);showBest()};
+$('#play').addEventListener('click',openGame);$('#gGo').addEventListener('click',launch);$('#gAgain').addEventListener('click',launch);
+$('#gOpts').addEventListener('click',()=>{reset();G.run=false;panel('#gMenu')});
+for(const id of['#gBack','#gBack0','#gExit'])$(id).addEventListener('click',endGame);
+$('#gCam').addEventListener('click',()=>G.cam=1-G.cam);
+$('#gShare').addEventListener('click',async()=>{const t=`He aterrizado mi CanSat a ${$('#sD').textContent} m de la diana del Aeròdrom de Binissalem y he sacado ${$('#sS').textContent} puntos en el juego de NAVIS Engineering. ¿Lo mejoras?`;try{await navigator.clipboard.writeText(t);$('#gShare').textContent='Copiado ✓'}catch(e){$('#gShare').textContent='No se pudo copiar'}setTimeout(()=>$('#gShare').textContent='Copiar resultado',2200)});
+const KL=['ArrowLeft','a','A'],KR=['ArrowRight','d','D'],KB=[' ','ArrowDown','s','S'];
+addEventListener('keydown',e=>{if(!G.on)return;
+ if(KL.includes(e.key)){G.keys.l=1;e.preventDefault()}if(KR.includes(e.key)){G.keys.r=1;e.preventDefault()}
+ if(KB.includes(e.key)&&G.run){G.keys.b=1;e.preventDefault()}
+ if(e.key==='c'||e.key==='C')G.cam=1-G.cam;if(e.key==='Escape')endGame()});
+addEventListener('keyup',e=>{if(KL.includes(e.key))G.keys.l=0;if(KR.includes(e.key))G.keys.r=0;if(KB.includes(e.key))G.keys.b=0});
+for(const [id,k] of [['#gL','l'],['#gR','r'],['#gB','b']]){const b=$(id);b.addEventListener('pointerdown',e=>{G.btn[k]=1;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{G.btn[k]=0;b.classList.remove('on')})}
+
+// radar
+const rc=$('#radar'),rx=rc.getContext('2d');
+const drawRadar=()=>{const W=rc.width,c=W/2,sc=c*.92/40;rx.clearRect(0,0,W,W);
+ rx.save();rx.beginPath();rx.arc(c,c,c-2,0,7);rx.clip();
+ rx.strokeStyle='rgba(232,176,75,.35)';rx.lineWidth=2;for(const r of[2,5,9,14,22,32])rx.beginPath(),rx.arc(c,c,r*sc,0,7),rx.stroke();
+ rx.fillStyle='#e8b04b';rx.beginPath();rx.arc(c,c,6,0,7);rx.fill();
+ rx.strokeStyle='rgba(238,240,245,.55)';rx.lineWidth=2;rx.beginPath();G.trail.forEach((p,i)=>i?rx.lineTo(c+p[0]*sc,c+p[1]*sc):rx.moveTo(c+p[0]*sc,c+p[1]*sc));rx.stroke();
+ const px=c+G.x*sc,pz=c+G.z*sc;rx.fillStyle='#fff';rx.beginPath();rx.arc(px,pz,7,0,7);rx.fill();
+ rx.strokeStyle='#fff';rx.lineWidth=3;rx.beginPath();rx.moveTo(px,pz);rx.lineTo(px+Math.sin(G.hd)*22,pz+Math.cos(G.hd)*22);rx.stroke();
+ rx.strokeStyle='#7fb2ff';rx.lineWidth=3;const wl=Math.hypot(G.wx,G.wz)*22;rx.beginPath();rx.moveTo(c-G.wx/Math.hypot(G.wx,G.wz)*wl/2,40);rx.lineTo(c+G.wx/Math.hypot(G.wx,G.wz)*wl/2,40+G.wz/Math.hypot(G.wx,G.wz)*wl);rx.stroke();
+ rx.restore();rx.fillStyle='rgba(238,240,245,.6)';rx.font='20px Mono, monospace';rx.textAlign='center';rx.fillText('RADAR',c,W-18)};
+
+// gráficas del resultado
+const chart=(cv,pts,xl,yl)=>{const r=Math.min(devicePixelRatio,2),W=cv.width=cv.clientWidth*r,H=cv.height=cv.clientHeight*r,x=cv.getContext('2d');x.scale(r,r);const w=W/r,h=H/r,m=[14,12,30,42];
+ if(pts.length<2)return;const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const X=v=>m[3]+(v-x0)/((x1-x0)||1)*(w-m[1]-m[3]),Y=v=>h-m[2]-(v-y0)/((y1-y0)||1)*(h-m[0]-m[2]);
+ x.strokeStyle='rgba(255,255,255,.15)';x.beginPath();x.moveTo(m[3],m[0]);x.lineTo(m[3],h-m[2]);x.lineTo(w-m[1],h-m[2]);x.stroke();
+ x.strokeStyle='#e8b04b';x.lineWidth=2;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])));x.stroke();
+ x.fillStyle='#8b93a7';x.font='11px Mono, monospace';x.textAlign='center';x.fillText(xl,(w+m[3])/2,h-8);
+ x.save();x.translate(12,(h-m[2]+m[0])/2);x.rotate(-Math.PI/2);x.fillText(yl,0,0);x.restore();
+ x.textAlign='right';x.fillText(y1.toFixed(0),m[3]-4,m[0]+8);x.fillText(y0.toFixed(0),m[3]-4,h-m[2]);x.textAlign='center';x.fillText(x0.toFixed(0),m[3],h-m[2]+12);x.fillText(x1.toFixed(0),w-m[1],h-m[2]+12)};
+
+const land=()=>{G.alt=0;G.done=true;G.run=false;window.__beep&&(__beep(660,.12),setTimeout(()=>__beep(990,.12),130),setTimeout(()=>__beep(1320,.25),260));
+ const d=Math.round(Math.hypot(G.x,G.z)*UNIT),v=G.vs,soft=v<=12.2,b=Math.round(G.bat);
+ const s=Math.max(0,Math.round(1000-d*6))+b*2+(soft?150:0)+(G.mode===0?100:0);
+ const md=s>=1050?['ORO','#e8b04b']:s>=700?['PLATA','#c9ced6']:s>=350?['BRONCE','#c78a52']:['—','rgba(255,255,255,.2)'];
+ if(!best||s>best.s){best={s,d};try{localStorage.setItem('navis-best2',JSON.stringify(best))}catch(e){}}
+ $('#rM').textContent=md[0]==='—'?'✕':'★';$('#rM').style.background=md[1];
+ $('#rT').textContent=d<=6?'¡En la diana!':d<=20?'¡Muy cerca!':d<=45?'Buen intento':'El viento ha ganado';
+ $('#rP').textContent=`${md[0]==='—'?'Sin medalla':'Medalla de '+md[0].toLowerCase()} · ${G.mode?'modo autónomo':'control remoto'}. ${soft?'Aterrizaje suave: entre 8 y 12 m/s, la velocidad de descenso que recomiendan las bases.':'Has tocado el suelo demasiado rápido: frena justo antes de aterrizar.'} Tu mejor puntuación: ${best.s} puntos.`;
+ $('#sD').textContent=d;$('#sV').textContent=v.toFixed(1);$('#sB').textContent=b;$('#sS').textContent=s;
+ setTimeout(()=>{panel('#res');chart($('#ch1'),G.data.map(p=>[p[0],p[1]]),'TIEMPO (s)','ALTITUD (m)');chart($('#ch2'),G.data.map(p=>[p[1],p[2]]),'ALTITUD (m)','TEMPERATURA (°C)')},700)};
+
+const gameStep=dt=>{
+ const D=DIFF[G.diff];
+ if(G.run&&!G.done){
+  G.t+=dt;const wasLost=G.lost;G.lost=G.sig.some(s=>G.t>=s[0]&&G.t<s[1]);if(G.lost&&!wasLost&&window.__beep){__beep(440,.15);setTimeout(()=>__beep(330,.2),170)}
+  const gust=1+D.g*Math.sin(G.t*1.1)*Math.sin(G.t*.37+1.3);G.wa+=Math.sin(G.t*.25)*.004;
+  G.wx=Math.cos(G.wa)*G.ws*gust;G.wz=Math.sin(G.wa)*G.ws*gust;
+  let inp=(G.keys.r||G.btn.r?1:0)-(G.keys.l||G.btn.l?1:0),br=(G.keys.b||G.btn.b)?1:0;
+  if(G.mode===1){const want=Math.atan2(-G.x+(Math.random()-.5)*3,-G.z+(Math.random()-.5)*3);let e=want-G.hd;e=Math.atan2(Math.sin(e),Math.cos(e));inp=clamp(-e*1.8,-1,1)}
+  if(G.bat<=0||G.lost){inp=0;br=0}
+  G.turn=lerp(G.turn,inp,1-Math.exp(-dt*5));G.brake=lerp(G.brake,br,1-Math.exp(-dt*6));
+  G.bat=Math.max(0,G.bat-dt*(.3+Math.abs(inp)*(G.diff===2?4.2:3.2)+br*5));
+  G.hd-=G.turn*1.1*dt;const v=1.15*(1-.55*G.brake);
+  G.x+=(Math.sin(G.hd)*v+G.wx)*dt;G.z+=(Math.cos(G.hd)*v+G.wz)*dt;
+  const vu=1.25*(1-.35*G.brake);G.alt-=vu*dt;G.vs=vu*UNIT;
+  G.acc+=dt;if(G.acc>.2){G.acc=0;G.trail.push([G.x,G.z]);const h=Math.max(0,G.alt/A0*H0);const a=atm(h);G.data.push([G.t,h,a[0],a[1]])}
+  if(G.alt<=0)land();
+ }
+ const h=Math.max(0,G.alt/A0*H0),a=atm(h),wk=Math.hypot(G.wx,G.wz)*36;
+ $('#gAlt').textContent=Math.round(h)+' m';$('#gDist').textContent=Math.round(Math.hypot(G.x,G.z)*UNIT)+' m';
+ $('#gWind').textContent=wk.toFixed(0)+' km/h';$('#wind').style.transform=`rotate(${Math.atan2(G.wz,G.wx)}rad)`;
+ $('#gVs').textContent=(G.run?G.vs:0).toFixed(1)+' m/s';
+ $('#gBat').textContent=Math.round(G.bat)+' %';const bb=$('#gBatBar');bb.style.width=G.bat+'%';bb.style.background=G.bat<25?'#ff6b5b':'#e8b04b';
+ $('#gT').textContent=a[0].toFixed(1);$('#gP').textContent=a[1].toFixed(1);$('#gR2').textContent=G.lost?'SIN SEÑAL':'OK';
+ $('#sig').classList.toggle('on',G.lost&&G.run);
+ drawRadar();
+ const gh=ground(G.x,G.z);
+ rig.position.set(G.x,TY+gh+.58+G.alt,G.z);rig.rotation.set(0,G.hd,G.done?0:-G.turn*.35);
+ wing.rotation.x=-G.brake*.25;
+ const tgt=rig.position;let want;
+ if(!G.run&&!G.done){const k=performance.now()/4000;want=new THREE.Vector3(tgt.x+Math.sin(k)*7,tgt.y+2.5,tgt.z+Math.cos(k)*7)}
+ else if(G.cam===1)want=new THREE.Vector3(tgt.x,tgt.y+16,tgt.z+.01);
+ else want=tgt.clone().add(new THREE.Vector3(-Math.sin(G.hd)*6.5,3.6,-Math.cos(G.hd)*6.5));
+ camera.position.lerp(want,1-Math.exp(-dt*3));
+ camera.lookAt(tgt.x,tgt.y+(G.cam===1?0:.6),tgt.z);
+};
+
+/* ---------- resize ---------- */
+const resize=()=>{const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=narrow()?48:35;camera.updateProjectionMatrix()};
+addEventListener('resize',resize);resize();
+
+/* ---------- bucle ---------- */
+const giant=$('#giant span'),altEl=$('#alt'),phB=$('#phase b'),phS=$('#phase span'),rail=$('#railDot');
+const bgA=new THREE.Color(0x04060c),bgB=new THREE.Color(0x0a1730),bg=new THREE.Color();
+const camT=new THREE.Vector3(),camP=new THREE.Vector3();
+let last=performance.now(),idle=0,time=0;
+const tick=now=>{
+ const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
+ sy+= (scrollY-sy)*(reduce?1:1-Math.exp(-dt*9));
+ T=calcT();sample(T);
+ if(G.on){st.dr=1;st.sk=1;st.s=0;st.e=0;st.gi=0;st.wg=1;st.ex=0}
+ starMat.uniforms.uT.value=time;tMat.uniforms.uT.value=time;sMat.uniforms.uT.value=time;
+ const n=narrow();
+ // fondo
+ bg.copy(bgA).lerp(bgB,st.sk);const hex='#'+bg.getHexString();document.body.style.background=hex;
+ giant.style.opacity=st.gi;giant.style.transform=`translateY(${4-T*14}vh) scale(${1+T*.08})`;
+ starMat.uniforms.uO.value=st.s;
+ eMat.uniforms.uO.value=st.e;aMat.uniforms.uO.value=st.e;earth.visible=st.e>.01;
+ earth.position.y=-52.2-st.dr*260+(n?-1.2:0);earth.rotation.y=time*.01;
+ // terreno y nubes
+ const dr=st.dr;const sc=.12*Math.pow(S1/.12,ss(clamp(dr,0,1)));tGroup.scale.setScalar(sc);tGroup.position.y=TY-70*Math.pow(1-dr,1.2);const tO=clamp(dr*3,0,1);tMat.uniforms.uO.value=tO;sMat.uniforms.uO.value=tO;if(rwMesh)rwMesh.material.opacity=tO;tGroup.visible=dr>.01&&!!landMesh;
+ const fk=lerp(.0005,.0032,ss(clamp(dr,0,1)));tMat.uniforms.uFk.value=fk;sMat.uniforms.uFk.value=fk;
+ skyMat.uniforms.uO.value=st.sk;sky.visible=st.sk>.01;sky.position.copy(camera.position);
+ clouds.position.y=80-170*dr;clouds.visible=dr>.05&&dr<.95;const cO=Math.sin(clamp(dr,0,1)*Math.PI);cMats.forEach((m,i)=>m.opacity=clouds.children[i].userData.o*cO);
+ if(G.on){gameStep(dt);wing.scale.setScalar(1);lines.material.opacity=.7;wing.visible=lines.visible=true}
+ else{
+  // CanSat
+  const c=st.c;rig.position.set(n?0:c[0],c[1]+(n&&T>.9&&T<2?.45:0),c[2]);
+  const sway=st.wg*Math.sin(time*1.3)*.07;rig.rotation.set(0,0,sway);
+  rotV*=Math.pow(.05,dt);rotY+=rotV;idle+=dt*(reduce?.05:.22)*(1-st.wg*.8);
+  can.rotation.y=st.sp+rotY+idle;can.rotation.x=(1-st.wg)*(-my*.15)*(T<1?1:0)+ (st.wg>0?0:.08*Math.sin(time*.7));
+  // cámara
+  const k=n?1.75:1;camT.set(...st.ct);camP.set(...st.cp).sub(camT).multiplyScalar(k).add(camT);
+  camP.x+=mx*.25*(T<1?1:0);camP.y+=-my*.15*(T<1?1:0);
+  camera.position.copy(camP);camera.lookAt(camT);
+ }
+ // despiece
+ const ex=reduce?st.ex:st.ex;const e=ss(ex);
+ halves[0].position.x=e*.75;halves[1].position.x=-e*.75;top.position.y=H/2+e*.95;bot.position.y=-H/2-e*.95;
+ inner.children.forEach(o=>o.position.y=o.userData.y*(1+e*1.9));
+ // parafoil
+ const w=G.on?1:ss(clamp(st.wg,0,1));wing.visible=lines.visible=w>.01;wing.scale.set(w,Math.max(.01,w),Math.max(.01,w*w));wing.position.y=.6+1.65*w;
+ lineGeo.attributes.position.array.forEach((_,j)=>{});
+ {const a=lineGeo.attributes.position;for(let j=0;j<a.count;j+=2){const x=LP[j*3]*w,z=LP[j*3+2]*w;a.setXYZ(j,x,.6+1.65*w-.42*Math.pow(LP[j*3]/1.35,2)*w,z)}a.needsUpdate=true;}
+ lines.material.opacity=.7*w;
+ if(!G.on)wing.rotation.x=0;if(!G.on)wing.rotation.y=Math.sin(time*.5)*.12*w-(can.rotation.y%(Math.PI*2))*0;
+ // etiquetas
+ const showL=e>.75&&T>2&&T<3;
+ parts.forEach(p=>{if(!showL){p.el.style.opacity=0;return}
+  if(p.off)tmpV.copy(p.off),p.obj.localToWorld(tmpV);else p.obj.getWorldPosition(tmpV);
+  tmpV.project(camera);const x=(tmpV.x+1)/2*innerWidth,y=(1-tmpV.y)/2*innerHeight;
+  p.el.style.transform=`translate(${x}px,${y}px)`;p.el.style.opacity=(e-.75)*4});
+ // HUD descenso
+ if(T>=4&&T<5.2){const a=Math.round(500*(1-clamp(dr,0,1)));altEl.textContent=a;rail.style.top=(clamp(dr,0,1)*100)+'%';
+  let ph=0;PH.forEach((q,i)=>{if(dr>=q[0])ph=i});if(ph!==lastPh){lastPh=ph;window.__beep&&__beep(1320+ph*110);phB.textContent=PH[ph][1];phS.textContent=PH[ph][2]}}
+ deco.visible=tGroup.visible&&dr>.97;deco.position.y=tGroup.position.y;
+ {const inD=T>=4&&T<5.05&&!G.on;const w=G.on?(G.run?.18+Math.abs(G.turn)*.1+G.brake*.12:.06):inD?.08+.22*Math.sin(Math.PI*clamp(dr,0,1)):.02;window.__navisSound&&__navisSound(w,G.on?380+Math.abs(G.turn)*500:300+700*clamp(dr,0,1))}
+ // sombra de contacto
+ if(tGroup.visible&&landMesh){const k=tGroup.scale.x,gy=tGroup.position.y+k*hLocal(rig.position.x/k,rig.position.z/k),hgt=rig.position.y-.58-gy;shadow.visible=hgt<8;shadow.position.set(rig.position.x,gy+.03,rig.position.z);shadow.material.opacity=clamp(1-hgt/8,0,1)*.85;shadow.scale.setScalar(1+hgt*.15)}else shadow.visible=false;
+ // nombres de lugares de Mallorca
+ {const k=tGroup.scale.x,showP=tGroup.visible&&landMesh&&((!G.on&&dr>.18&&dr<.985)||(G.on&&G.cam===1));
+  PLACES.forEach(q=>{if(!showP||!q.v){q.el.style.opacity=0;return}tmpV.set(q.v.x*k,q.v.y*k+tGroup.position.y,q.v.z*k);tmpV.project(camera);
+   const vis=tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1;q.el.style.opacity=vis?1:0;if(vis)q.el.style.transform=`translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`})}
+ renderer.render(scene,camera);
+ requestAnimationFrame(tick);
+};
+requestAnimationFrame(tick);
+}
+}
+</script>
+</body>
+</html>
