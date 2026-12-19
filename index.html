@@ -37,6 +37,7 @@ button{font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
+<div id="pbar" aria-hidden="true"></div><div id="rail" role="navigation" aria-label="Secciones"></div><button type="button" id="toTop" aria-label="Volver arriba">↑</button>
 
 <style>
 #loader{position:fixed;inset:0;z-index:50;background:#04060c;display:grid;place-items:center;transition:opacity .8s,visibility .8s}
@@ -206,7 +207,7 @@ nav .links .snd[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
   <div class="wrap">
     <small class="mono k">PRUÉBALO TÚ</small>
     <h2 class="scr">Pilota el parafoil</h2>
-    <p>Nuestra misión secundaria convertida en juego. Elige dificultad y modo, gestiona la batería de los servos, sobrevive a los cortes de señal y frena antes de tocar el suelo. Al aterrizar verás tus gráficas de altitud y temperatura. Es una simulación, no datos reales.</p>
+    <p>Nuestra misión secundaria convertida en juego. Elige dificultad, modo y reto del día, cambia entre 5 cámaras, gestiona la batería de los servos, sobrevive a los cortes de señal y frena antes de tocar el suelo. Al aterrizar verás tus gráficas y la repetición. Es una simulación, no datos reales.</p>
     <button class="btn" id="play" type="button">Jugar ▸</button>
     <span class="mono" id="best"></span>
   </div>
@@ -368,6 +369,31 @@ nav .links .snd[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 </section>
 
 <style>
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.faq details{border:1px solid var(--line);border-radius:16px;background:rgba(20,33,61,.25);transition:border-color .3s,background .3s}
+.faq details[open]{border-color:rgba(232,176,75,.5);background:rgba(20,33,61,.45)}
+.faq summary{list-style:none;cursor:pointer;padding:18px 54px 18px 20px;position:relative;font-weight:600;font-size:17px;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';position:absolute;right:18px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--gold);transition:transform .3s;font-weight:400}
+.faq details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+.faq p{margin:0;padding:0 20px 18px;color:#c5cad6}
+@media(max-width:800px){.faq{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="blk" id="cansat">
+  <small class="mono k">PREGUNTAS FRECUENTES</small>
+  <h2 class="scr">¿Qué es CanSat?</h2>
+  <p class="sub">Todo lo que hay que saber del reto, en pocas líneas.</p>
+  <div class="faq">
+    <details><summary>¿Qué es un CanSat?</summary><p>Un satélite a escala con la forma y el tamaño de una lata de refresco. El reto es meter dentro todo lo que tiene un satélite de verdad: energía, sensores, comunicaciones y un sistema para aterrizar.</p></details>
+    <details><summary>¿Quién organiza el concurso?</summary><p>CanSat Spain lo organiza ESERO Spain, el programa educativo de la Agencia Espacial Europea (ESA) en España. Participan equipos de estudiantes de toda España.</p></details>
+    <details><summary>¿Qué límites tiene el CanSat?</summary><p>Como máximo 115 mm de alto, 66 mm de diámetro y 350 g de peso, con un presupuesto de 500 €. Además tiene que aguantar 20 g de aceleración y estar encendido al menos 4 horas.</p></details>
+    <details><summary>¿Cómo se lanza?</summary><p>En la fase regional, el CanSat se suelta a unos 500 m de altura desde un cohete o un dron. Los mejores equipos pasan a la final nacional, que será en Granada el 12 y 13 de mayo de 2027.</p></details>
+    <details><summary>¿Qué tiene que hacer durante la caída?</summary><p>La misión primaria es igual para todos: medir la temperatura y la presión del aire y enviarlas por radio a la estación de tierra. La secundaria la elige cada equipo: la nuestra es el aterrizaje guiado con un parafoil.</p></details>
+    <details><summary>¿Cómo podéis ayudarnos?</summary><p>Siguiéndonos en Instagram y TikTok, compartiendo la web y, si sois una empresa o institución, patrocinando el proyecto. Escríbenos y te contamos cómo.</p></details>
+  </div>
+</section>
+
+<style>
 .spons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .sp{display:grid;place-items:center;min-height:170px;margin-bottom:18px;border:1px solid var(--line);border-radius:14px;padding:18px;background:rgba(20,33,61,.35);text-decoration:none;transition:border-color .3s,transform .3s}
 .sp:hover{border-color:var(--gold);transform:translateY(-3px)}
@@ -421,6 +447,7 @@ footer a{color:var(--gold);text-decoration:none}
     <a href="https://outlook.live.com/mail/0/deeplink/compose?to=navisengineering12@gmail.com&amp;subject=Contacto%20desde%20la%20web%20NAVIS" target="_blank" rel="noopener">Abrir en Outlook</a>
     <a href="mailto:navisengineering12@gmail.com?subject=Contacto%20desde%20la%20web%20NAVIS">App de correo</a>
     <button type="button" id="copyBtn">Copiar correo</button>
+    <button type="button" id="shareBtn">Compartir la web ↗</button>
   </div>
   <div id="copied" class="mono" aria-live="polite"></div>
   <div class="soc">
@@ -525,6 +552,21 @@ html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-b
 #game .repl{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:13px;letter-spacing:.2em;color:var(--gold);padding:8px 16px;border:1px solid var(--gold);border-radius:99px;background:rgba(4,6,12,.6);display:none}#game.rep .repl{display:block}#game.rep .ctr,#game.rep .help{display:none}
 #game .camt{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:14px;letter-spacing:.2em;color:#fff;text-shadow:0 2px 12px #000;opacity:0;pointer-events:none;white-space:nowrap}#game .camt.on{animation:camt 1.6s ease forwards}@keyframes camt{0%{opacity:0;transform:translate(-50%,8px)}15%,70%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 .cdown{flex-direction:column;align-items:flex-start;gap:8px;padding:14px 18px}.cdown .cd1{display:flex;align-items:center;gap:12px;color:var(--ink);font:600 15px/1.35 Inter,sans-serif;letter-spacing:0}.cdown .cd1 b{flex:none}.cdown .cd2{font-size:11px;color:var(--mute)}.cdown .cd2 b{font-size:16px;color:var(--ink)}
+#pbar{position:fixed;left:0;top:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--gold),#ffd98a);z-index:60;pointer-events:none}
+#rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:15;display:flex;flex-direction:column;gap:12px;transition:opacity .4s}
+#rail a{position:relative;display:block;width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:transparent;transition:background .3s,border-color .3s,transform .3s}
+#rail a::before{content:'';position:absolute;inset:-12px}
+#rail a span{position:absolute;right:20px;top:50%;transform:translate(6px,-50%);white-space:nowrap;font:500 11px/1 Mono,monospace;letter-spacing:.08em;color:var(--ink);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;background:rgba(4,6,12,.8);padding:6px 9px;border-radius:99px;border:1px solid var(--line)}
+#rail a:hover span,#rail a.on span{opacity:1;transform:translate(0,-50%)}
+#rail a.on{background:var(--gold);border-color:var(--gold);transform:scale(1.25)}
+#rail a:not(.on) span{opacity:0}#rail a:hover span{opacity:1}
+body.playing #rail,body.playing #toTop,body.playing #pbar{opacity:0;pointer-events:none}
+@media(max-width:900px),(pointer:coarse){#rail{display:none}}
+#toTop{position:fixed;right:18px;bottom:18px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(232,176,75,.5);background:rgba(4,6,12,.75);backdrop-filter:blur(8px);color:var(--gold);font-size:18px;cursor:pointer;z-index:15;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .3s,transform .3s}
+#toTop.on{opacity:1;transform:none;pointer-events:auto}
+.post .pimg{position:relative;overflow:hidden}
+.post .pimg i{font-style:normal;font-size:44px;position:absolute;right:18px;bottom:14px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
+.post .pimg::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 28px),repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 28px)}
 </style>
 <div id="game" role="dialog" aria-label="Minijuego: pilota el parafoil">
   <div class="hud mono">
@@ -784,16 +826,41 @@ const NOISE=`float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p
 float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*noise(p);p*=2.03;a*=.5;}return s;}`;
 const earth=new THREE.Group();scene.add(earth);
-const eMat=new THREE.ShaderMaterial({transparent:true,uniforms:{uO:{value:1},uSun:{value:new THREE.Vector3(.6,.5,.4).normalize()}},
- vertexShader:`varying vec3 vN,vP,vW;void main(){vN=normalize(mat3(modelMatrix)*normal);vP=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:NOISE+`uniform float uO;uniform vec3 uSun;varying vec3 vN,vP,vW;void main(){vec3 n=normalize(vN);vec3 v=normalize(cameraPosition-vW);
- float land=smoothstep(.52,.58,fbm(vP*.045+3.));float day=dot(n,uSun);
- vec3 c=mix(vec3(.015,.04,.10),vec3(.09,.10,.12),land)*(.12+1.3*max(day,0.));
- float cl=smoothstep(.55,.75,fbm(vP*.09+vec3(9.,1.,4.)));c=mix(c,vec3(.75,.8,.9)*max(day,0.)*.9,cl*.6);
- float city=step(.83,noise(vP*1.6))*land*smoothstep(.15,-.25,day);c+=vec3(1.,.72,.32)*city;
- float fr=pow(1.-max(dot(n,v),0.),3.5);c+=vec3(.25,.55,1.)*fr*1.4*smoothstep(-.4,.3,day);
+// Tierra con la geografía real (Natural Earth), con Mallorca mirando hacia arriba
+const eTex=new THREE.TextureLoader().load('tierra.jpg');eTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+const mTex=new THREE.TextureLoader().load('tierra-med.jpg');mTex.anisotropy=eTex.anisotropy;mTex.minFilter=THREE.LinearMipmapLinearFilter;const bTex=new THREE.TextureLoader().load('tierra-bal.jpg');bTex.anisotropy=eTex.anisotropy;
+const LLv=(lon,lat)=>{const ph=(lon+180)/360*Math.PI*2,th=(90-lat)*Math.PI/180;return new THREE.Vector3(-Math.cos(ph)*Math.sin(th),Math.cos(th),Math.sin(ph)*Math.sin(th))};
+const MLL=LLv(2.95,39.62),SAR=LLv(2.75,39.51);
+const eMat=new THREE.ShaderMaterial({transparent:true,uniforms:{uO:{value:1},uSun:{value:new THREE.Vector3(.6,.5,.4).normalize()},uMap:{value:eTex},uMed:{value:mTex},uBal:{value:bTex},uM:{value:SAR},uT:{value:0}},
+ vertexShader:`varying vec3 vN,vP,vW;varying vec2 vUv;void main(){vUv=uv;vN=normalize(mat3(modelMatrix)*normal);vP=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:NOISE+`uniform float uO,uT;uniform vec3 uSun,uM;uniform sampler2D uMap,uMed,uBal;varying vec3 vN,vP,vW;varying vec2 vUv;void main(){vec3 n=normalize(vN);vec3 v=normalize(cameraPosition-vW);
+ vec3 tex=texture2D(uMap,vUv).rgb;
+ vec3 q=normalize(vP);float lat=degrees(asin(q.y)),lon=degrees(atan(q.z,-q.x))-180.;lon=lon<-180.?lon+360.:lon;
+ vec2 mu=vec2((lon+14.)/40.,(lat-26.)/26.);float mw=smoothstep(0.,.04,mu.x)*smoothstep(1.,.96,mu.x)*smoothstep(0.,.05,mu.y)*smoothstep(1.,.95,mu.y);
+ if(mw>0.)tex=mix(tex,texture2D(uMed,clamp(mu,0.,1.)).rgb,mw);
+ vec2 bu=vec2((lon+3.)/12.,(lat-35.)/8.);float bw=smoothstep(0.,.06,bu.x)*smoothstep(1.,.94,bu.x)*smoothstep(0.,.08,bu.y)*smoothstep(1.,.92,bu.y);
+ if(bw>0.)tex=mix(tex,texture2D(uBal,clamp(bu,0.,1.)).rgb,bw);float day=dot(n,uSun);float lit=smoothstep(-.18,.35,day);
+ float water=step(tex.b,tex.g*1.05+.04)<.5&&tex.b>tex.r*1.4?1.:0.;
+ vec3 c=tex*(.05+1.35*max(day,0.)+.06);
+ vec3 h=normalize(uSun+v);c+=vec3(1.,.85,.6)*pow(max(dot(n,h),0.),60.)*.55*water*lit;
+ float land=1.-water;float city=smoothstep(.72,.9,noise(vP*2.2))*land*smoothstep(.1,-.2,day)*step(tex.r,.6);c+=vec3(1.,.7,.3)*city*.9;
+ float fr=pow(1.-max(dot(n,v),0.),3.);c=mix(c,vec3(.35,.6,1.)*(.3+lit),fr*.75);
+ vec3 ln=normalize(vP);float dm=distance(ln,uM);float pulse=.5+.5*sin(uT*3.);
+ float rr=.0015+.006*fract(uT*.35);c+=vec3(1.,.75,.35)*(smoothstep(.0007,.0,dm)*1.5+smoothstep(.0005,.0,abs(dm-rr))*(1.-fract(uT*.35))*.9);
  gl_FragColor=vec4(c,uO);}`});
-const ER=50;earth.add(new THREE.Mesh(new THREE.SphereGeometry(ER,96,64),eMat));
+const ER=50;const eMesh=new THREE.Mesh(new THREE.SphereGeometry(ER,128,96),eMat);
+const eSpin=new THREE.Group();earth.add(eSpin);eSpin.add(eMesh);
+{// orienta la esfera: Mallorca arriba y el norte hacia el horizonte
+ const U=MLL.clone(),N=LLv(2.95,39.72).sub(MLL).normalize();N.addScaledVector(U,-N.dot(U)).normalize();const E=new THREE.Vector3().crossVectors(N,U);
+ const U2=new THREE.Vector3(0,1,.035).normalize(),N2=new THREE.Vector3(0,0,-1);N2.addScaledVector(U2,-N2.dot(U2)).normalize();const E2=new THREE.Vector3().crossVectors(N2,U2);
+ const L=new THREE.Matrix4().makeBasis(E,U,N),W2=new THREE.Matrix4().makeBasis(E2,U2,N2);eMesh.quaternion.setFromRotationMatrix(W2.multiply(L.transpose()))}
+// capa de nubes que gira despacio
+const cMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uO:{value:1},uSun:eMat.uniforms.uSun,uT:{value:0}},
+ vertexShader:`varying vec3 vN,vP;void main(){vN=normalize(mat3(modelMatrix)*normal);vP=position;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}`,
+ fragmentShader:NOISE+`uniform float uO,uT;uniform vec3 uSun;varying vec3 vN,vP;void main(){float d=dot(normalize(vN),uSun);
+ float cl=smoothstep(.5,.78,fbm(vP*.075+vec3(uT*.02,0.,uT*.01)));cl*=smoothstep(.95,.6,abs(normalize(vP).y))*.9+.1;
+ gl_FragColor=vec4(vec3(.95,.97,1.)*(.08+1.1*max(d,0.)),cl*.75*uO);}`});
+const cMesh=new THREE.Mesh(new THREE.SphereGeometry(ER*1.006,96,64),cMat);earth.add(cMesh);
 const aMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.BackSide,uniforms:{uO:{value:1}},
  vertexShader:`varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`uniform float uO;varying vec3 vN;void main(){float i=pow(clamp(.62+dot(vN,vec3(0,0,1.)),0.,1.),5.);gl_FragColor=vec4(vec3(.3,.6,1.)*i*1.6,i*uO);}`});
@@ -1119,8 +1186,8 @@ const tick=now=>{
  bg.copy(bgA).lerp(bgB,st.sk);const hex='#'+bg.getHexString();document.body.style.background=hex;
  giant.style.opacity=st.gi;giant.style.transform=`translateY(${4-T*14}vh) scale(${1+T*.08})`;
  starMat.uniforms.uO.value=st.s;
- eMat.uniforms.uO.value=st.e;aMat.uniforms.uO.value=st.e;earth.visible=st.e>.01;
- earth.position.y=-52.2-st.dr*260+(n?-1.2:0);earth.rotation.y=time*.01;
+ eMat.uniforms.uO.value=st.e;aMat.uniforms.uO.value=st.e;cMat.uniforms.uO.value=st.e;earth.visible=st.e>.01;
+ earth.position.y=-52.2-st.dr*260+(n?-1.2:0);eSpin.rotation.y=Math.sin(time*.04)*.12;cMesh.rotation.y=time*.006;eMat.uniforms.uT.value=time;cMat.uniforms.uT.value=time;
  // terreno y nubes
  const dr=st.dr;const sc=.12*Math.pow(S1/.12,ss(clamp(dr,0,1)));tGroup.scale.setScalar(sc);tGroup.position.y=TY-70*Math.pow(1-dr,1.2);const tO=clamp(dr*3,0,1);tMat.uniforms.uO.value=tO;sMat.uniforms.uO.value=tO;if(rwMesh)rwMesh.material.opacity=tO;tGroup.visible=dr>.01&&!!landMesh;
  const fk=lerp(.0005,.0032,ss(clamp(dr,0,1)));tMat.uniforms.uFk.value=fk;sMat.uniforms.uFk.value=fk;

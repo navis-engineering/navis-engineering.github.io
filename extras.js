@@ -10,15 +10,15 @@ const LANG=()=>document.documentElement.lang||'es';
    img: nombre de la foto subida al repositorio (opcional), p. ej. 'foto-montaje.jpg'
    ========================================================= */
 const DIARIO=[
- {f:'2026-12-18',tag:'Web',t:'¡Web en marcha!',x:'Publicamos la web del equipo, con el modelo 3D del CanSat y un juego para probar nuestra misión secundaria.',img:''},
- {f:'2026-12-18',tag:'Hito',t:'PDR entregado',x:'Entregamos el Informe Preliminar de Diseño: el equipo, las dos misiones, el presupuesto y la planificación hasta mayo.',img:''}
+ {f:'2026-12-18',tag:'Web',ic:'🌐',t:'¡Web en marcha!',x:'Publicamos la web del equipo, con el modelo 3D del CanSat y un juego para probar nuestra misión secundaria.',img:'diario-web.jpg'},
+ {f:'2026-12-18',tag:'Hito',ic:'📄',t:'PDR entregado',x:'Entregamos el Informe Preliminar de Diseño: el equipo, las dos misiones, el presupuesto y la planificación hasta mayo.',img:'diario-pdr.jpg'}
 ];
 const NEXT={tag:'Próximamente',t:'Fase 2 en curso',x:'Ahora diseñamos sensores, programación, estructura y sistema de recuperación. Pronto contaremos las primeras pruebas.'};
 const MES={es:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],ca:['gen','febr','març','abr','maig','juny','jul','ag','set','oct','nov','des']};
 const fecha=f=>{const [y,m,d]=f.split('-').map(Number);const L=LANG();return L==='en'?`${MES.en[m-1]} ${d}, ${y}`:`${d} ${MES[L][m-1]} ${y}`};
 const escH=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const drawPosts=()=>{const el=$('#posts');if(!el)return;
- el.innerHTML=DIARIO.map((p,i)=>`<article class="post">${p.img?`<img src="${escH(p.img)}" alt="${escH(p.t)}" loading="lazy">`:`<div class="pimg">${String(DIARIO.length-i).padStart(2,'0')}</div>`}<div class="tx"><div class="m">${escH(fecha(p.f).toUpperCase())} · ${escH(p.tag.toUpperCase())}</div><h3>${escH(p.t)}</h3><p>${escH(p.x)}</p></div></article>`).join('')
+ el.innerHTML=DIARIO.map((p,i)=>`<article class="post">${p.img?`<img src="${escH(p.img)}" alt="${escH(p.t)}" loading="lazy">`:`<div class="pimg">${String(DIARIO.length-i).padStart(2,'0')}${p.ic?`<i>${p.ic}</i>`:''}</div>`}<div class="tx"><div class="m">${escH(fecha(p.f).toUpperCase())} · ${escH(p.tag.toUpperCase())}</div><h3>${escH(p.t)}</h3><p>${escH(p.x)}</p></div></article>`).join('')
  +`<article class="post next"><div class="tx"><div class="m">${escH(NEXT.tag.toUpperCase())}</div><h3>${escH(NEXT.t)}</h3><p>${escH(NEXT.x)}</p></div></article>`;
  window.__i18n&&__i18n(el)};
 drawPosts();
@@ -109,6 +109,22 @@ ficha.querySelector('.fx').addEventListener('click',closeF);
 // la pista y la ficha solo se ven mientras las etiquetas están visibles
 setInterval(()=>{const on=document.body.classList.contains('labelson');$('#fHint').classList.toggle('on',on&&!fKey);if(!on&&fKey)closeF()},250);
 
+
+/* =========================================================
+   NAVEGACIÓN: barra de progreso, índice lateral, volver arriba y compartir
+   ========================================================= */
+const SECS=[['s-hero','Despegue'],['s-reto','La lata'],['s-dentro','Por dentro'],['s-mision','Misión'],['s-desc','Descenso'],['s-juego','Juego'],['equipo','Equipo'],['cronograma','Cronograma'],['diario','Bitácora'],['datos','Telemetría'],['cansat','¿Qué es CanSat?'],['patrocinadores','Patrocinadores'],['contacto','Contacto']].filter(x=>document.getElementById(x[0]));
+const rail=$('#rail');rail.innerHTML=SECS.map(([id,t])=>`<a href="#${id}" aria-label="${t}"><span>${t}</span></a>`).join('');
+const RA=[...rail.querySelectorAll('a')];let curS=-1;
+const onScroll=()=>{const h=document.documentElement.scrollHeight-innerHeight;$('#pbar').style.transform=`scaleX(${h>0?Math.min(1,scrollY/h):0})`;
+ $('#toTop').classList.toggle('on',scrollY>innerHeight*2);
+ let k=0;SECS.forEach(([id],i)=>{const r=document.getElementById(id).getBoundingClientRect();if(r.top<innerHeight*.45)k=i});
+ if(k!==curS){curS=k;RA.forEach((a,i)=>a.classList.toggle('on',i===k))}};
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
+$('#toTop').addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+$('#shareBtn').addEventListener('click',async()=>{const url=location.href.split('#')[0];const data={title:'NAVIS Engineering · CanSat',text:T('Mira la web de NAVIS Engineering, nuestro equipo CanSat de Mallorca'),url};
+ try{if(navigator.share){await navigator.share(data);return}await navigator.clipboard.writeText(url);$('#copied').textContent=T('Enlace copiado ✓')}catch(e){if(e&&e.name!=='AbortError')$('#copied').textContent=url}});
+
 /* =========================================================
    CUENTA ATRÁS
    ========================================================= */
@@ -125,6 +141,36 @@ const cdown=()=>{const el=$('#cdown');const now=new Date();const dias=f=>Math.ce
    IDIOMAS: español (original), inglés y catalán
    ========================================================= */
 const D={
+'Despegue':['Lift-off','Enlairament'],'Cronograma':['Timeline','Cronograma'],
+"Todo lo que lleva un satélite —energía, sensores, radio y sistema de recuperación— dentro del volumen de un refresco.":["Everything a satellite carries —power, sensors, radio and a recovery system— inside the volume of a soda can.", "Tot el que porta un satèl·lit —energia, sensors, ràdio i sistema de recuperació— dins el volum d’un refresc."],
+"Durante una caída de unos 500 m, el CanSat medirá la temperatura y la presión del aire y las enviará por radio a nuestra estación de tierra, donde las analizaremos.":["During a fall of about 500 m, the CanSat will measure air temperature and pressure and send them by radio to our ground station, where we will analyse them.", "Durant una caiguda d’uns 500 m, el CanSat mesurarà la temperatura i la pressió de l’aire i les enviarà per ràdio a la nostra estació de terra, on les analitzarem."],
+"¿Puede un CanSat saber dónde está y dirigirse a un punto? Un parafoil, dos servos y un GPS intentarán llevarlo hasta la diana, guiado desde la estación de tierra o de forma automática.":["Can a CanSat know where it is and head for a point? A parafoil, two servos and a GPS will try to take it to the target, guided from the ground station or automatically.", "Pot un CanSat saber on és i dirigir-se a un punt? Un parapent, dos servos i un GPS intentaran portar-lo fins a la diana, guiat des de l’estació de terra o de manera automàtica."],
+"Nuestra misión secundaria convertida en juego. Elige dificultad, modo y reto del día, cambia entre 5 cámaras, gestiona la batería de los servos, sobrevive a los cortes de señal y frena antes de tocar el suelo. Al aterrizar verás tus gráficas y la repetición. Es una simulación, no datos reales.":["Our secondary mission turned into a game. Choose difficulty, mode and daily challenge, switch between 5 cameras, manage the servo battery, survive signal losses and brake before touching the ground. After landing you will see your graphs and the replay. It is a simulation, not real data.", "La nostra missió secundària convertida en joc. Tria dificultat, mode i repte del dia, canvia entre 5 càmeres, gestiona la bateria dels servos, sobreviu als talls de senyal i frena abans de tocar terra. En aterrar veuràs les teves gràfiques i la repetició. És una simulació, no dades reals."],
+"Seis estudiantes de 1º de Bachillerato del IES S'Arenal. Cada uno lleva un área principal y otra de apoyo, para que nadie sea imprescindible.":["Six first-year Bachillerato students from IES S'Arenal. Each of us leads one area and supports another, so nobody is irreplaceable.", "Sis estudiants de 1r de Batxillerat de l’IES S'Arenal. Cadascú porta una àrea principal i una altra de suport, perquè ningú no sigui imprescindible."],
+"PREGUNTAS FRECUENTES":["FAQ", "PREGUNTES FREQÜENTS"],
+"¿Qué es CanSat?":["What is CanSat?", "Què és CanSat?"],
+"Todo lo que hay que saber del reto, en pocas líneas.":["Everything you need to know about the challenge, in a few lines.", "Tot el que cal saber del repte, en poques línies."],
+"¿Qué es un CanSat?":["What is a CanSat?", "Què és un CanSat?"],
+"Un satélite a escala con la forma y el tamaño de una lata de refresco. El reto es meter dentro todo lo que tiene un satélite de verdad: energía, sensores, comunicaciones y un sistema para aterrizar.":["A scale satellite with the shape and size of a soda can. The challenge is to fit inside everything a real satellite has: power, sensors, communications and a landing system.", "Un satèl·lit a escala amb la forma i la mida d’una llauna de refresc. El repte és posar-hi dins tot el que té un satèl·lit de debò: energia, sensors, comunicacions i un sistema per aterrar."],
+"¿Quién organiza el concurso?":["Who organises the competition?", "Qui organitza el concurs?"],
+"CanSat Spain lo organiza ESERO Spain, el programa educativo de la Agencia Espacial Europea (ESA) en España. Participan equipos de estudiantes de toda España.":["CanSat Spain is organised by ESERO Spain, the European Space Agency (ESA) education programme in Spain. Student teams from all over Spain take part.", "CanSat Spain l’organitza ESERO Spain, el programa educatiu de l’Agència Espacial Europea (ESA) a Espanya. Hi participen equips d’estudiants de tot Espanya."],
+"¿Qué límites tiene el CanSat?":["What are the CanSat limits?", "Quins límits té el CanSat?"],
+"Como máximo 115 mm de alto, 66 mm de diámetro y 350 g de peso, con un presupuesto de 500 €. Además tiene que aguantar 20 g de aceleración y estar encendido al menos 4 horas.":["At most 115 mm tall, 66 mm in diameter and 350 g, with a 500 € budget. It must also withstand 20 g of acceleration and stay on for at least 4 hours.", "Com a màxim 115 mm d’alçària, 66 mm de diàmetre i 350 g de pes, amb un pressupost de 500 €. A més ha d’aguantar 20 g d’acceleració i estar encès almenys 4 hores."],
+"¿Cómo se lanza?":["How is it launched?", "Com es llança?"],
+"En la fase regional, el CanSat se suelta a unos 500 m de altura desde un cohete o un dron. Los mejores equipos pasan a la final nacional, que será en Granada el 12 y 13 de mayo de 2027.":["In the regional round, the CanSat is released at about 500 m from a rocket or a drone. The best teams go through to the national final in Granada on 12 and 13 May 2027.", "A la fase regional, el CanSat es deixa anar a uns 500 m d’altura des d’un coet o un dron. Els millors equips passen a la final nacional, que serà a Granada el 12 i 13 de maig de 2027."],
+"¿Qué tiene que hacer durante la caída?":["What does it have to do during the fall?", "Què ha de fer durant la caiguda?"],
+"La misión primaria es igual para todos: medir la temperatura y la presión del aire y enviarlas por radio a la estación de tierra. La secundaria la elige cada equipo: la nuestra es el aterrizaje guiado con un parafoil.":["The primary mission is the same for everyone: measure air temperature and pressure and send them by radio to the ground station. Each team chooses its secondary mission: ours is guided landing with a parafoil.", "La missió primària és igual per a tothom: mesurar la temperatura i la pressió de l’aire i enviar-les per ràdio a l’estació de terra. La secundària la tria cada equip: la nostra és l’aterratge guiat amb un parapent."],
+"¿Cómo podéis ayudarnos?":["How can you help us?", "Com ens podeu ajudar?"],
+"Siguiéndonos en Instagram y TikTok, compartiendo la web y, si sois una empresa o institución, patrocinando el proyecto. Escríbenos y te contamos cómo.":["Follow us on Instagram and TikTok, share the website and, if you are a company or institution, sponsor the project. Write to us and we will tell you how.", "Seguint-nos a Instagram i TikTok, compartint la web i, si sou una empresa o institució, patrocinant el projecte. Escriu-nos i t’explicam com."],
+"Compartir la web ↗":["Share the website ↗", "Compartir la web ↗"],
+"Enlace copiado ✓":["Link copied ✓", "Enllaç copiat ✓"],
+"Mira la web de NAVIS Engineering, nuestro equipo CanSat de Mallorca":["Check out NAVIS Engineering, our CanSat team from Mallorca", "Mira la web de NAVIS Engineering, el nostre equip CanSat de Mallorca"],
+"Volver arriba":["Back to top", "Tornar a dalt"],
+"Secciones":["Sections", "Seccions"],
+"La lata":["The can", "La llauna"],
+"Descenso":["Descent", "Descens"],
+"Patrocinadores":["Sponsors", "Patrocinadors"],
+"MISIÓN DE PRUEBA · 500 M · AERÒDROM DE BINISSALEM":["TEST MISSION · 500 M · AERÒDROM DE BINISSALEM", "MISSIÓ DE PROVA · 500 M · AERÒDROM DE BINISSALEM"],
 'Sonido':['Sound','So'],'Misión':['Mission','Missió'],'Juego':['Game','Joc'],'Equipo':['Team','Equip'],'Contacto':['Contact','Contacte'],'Diario':['Log','Diari'],
 'DESPEGUE':['LIFT-OFF','ENLAIRAMENT'],
 'Ingeniería espacial desde Mallorca':['Space engineering from Mallorca','Enginyeria espacial des de Mallorca'],
